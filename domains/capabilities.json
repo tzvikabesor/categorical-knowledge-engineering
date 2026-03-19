@@ -1,0 +1,1433 @@
+{
+  "id": "capabilities-v2",
+  "name": "Capabilities, Agents, Workflows & Practices",
+  "version": "2.0.23",
+  "domain": "capabilities",
+  "module_type": "core",
+  "description": "Universal graph of composable actions, the actors who perform them, the workflows that sequence them, and the practices that make them habitual. Framework-agnostic: covers Claude Code skills, Sola's canvas orchestrator, LangChain chains, human checklists, cron jobs, CI/CD pipelines \u2014 anything that does work in steps. Extended from v1 with Actor, Workflow, Step, and Practice entities.",
+  "purpose": "enabling",
+  "composesWith": [
+    "work",
+    "code",
+    "sola-engineering",
+    "personal",
+    "dev-practice",
+    "Developer Practice",
+    "Work Intelligence",
+    "R&D Management",
+    "DevOps Engineering Effectiveness",
+    "IT Operations",
+    "Cascading Plans",
+    "Personal Needs Intelligence",
+    "HR Workforce Intelligence",
+    "Sola Engineering Intelligence",
+    "Sola Organizational Intelligence"
+  ],
+  "entityTypes": [
+    {
+      "name": "Capability",
+      "description": "Any composable action an actor can perform. Atomic unit. Can be a tool (Read, Grep), a skill (/morning), an MCP server method, a human action (review PR), an API call, a LangChain tool, a Sola canvas step type. Framework-independent.",
+      "primaryLabel": "name",
+      "identifiers": [
+        "capability_id"
+      ],
+      "classification": "primary",
+      "properties": [
+        {
+          "name": "capability_id",
+          "type": "string",
+          "required": true,
+          "description": "Unique identifier \u2014 format: source:name (e.g., mcp-registry:slack, skillnet:web-scraper, internal:/morning, sola:WebSearchStep)"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "Human-readable display name"
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "What this capability does"
+        },
+        {
+          "name": "capability_type",
+          "type": "string",
+          "required": true,
+          "description": "tool | skill | mcp_tool | pipeline | script | agent | command | function | step_type | human_action"
+        },
+        {
+          "name": "source",
+          "type": "string",
+          "required": true,
+          "description": "Where this came from: internal | mcp-registry | skillnet | composio | sola | langchain | custom"
+        },
+        {
+          "name": "framework",
+          "type": "string",
+          "required": false,
+          "description": "Runtime context: claude_code | sola_canvas | langchain | langgraph | crewai | airflow | github_actions | human | any"
+        },
+        {
+          "name": "input_schema",
+          "type": "string",
+          "required": false,
+          "description": "JSON schema or description of required inputs"
+        },
+        {
+          "name": "output_type",
+          "type": "string",
+          "required": false,
+          "description": "What this produces: text | data | file | side_effect | graph_mutation | notification | report"
+        },
+        {
+          "name": "autonomy_level",
+          "type": "string",
+          "required": false,
+          "description": "full_auto | needs_confirmation | human_in_loop | manual_only"
+        },
+        {
+          "name": "reliability",
+          "type": "string",
+          "required": false,
+          "description": "proven | stable | experimental | fragile | unknown"
+        },
+        {
+          "name": "failure_modes",
+          "type": "string",
+          "required": false,
+          "description": "Known ways this can fail, comma-separated"
+        },
+        {
+          "name": "activation_status",
+          "type": "string",
+          "required": false,
+          "description": "activated | available | discovered | deprecated"
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "required": false,
+          "description": "data_access | data_mutation | communication | analysis | orchestration | infrastructure | search | creation | reflection"
+        },
+        {
+          "name": "tags",
+          "type": "string",
+          "required": false,
+          "description": "Comma-separated fine-grained tags"
+        },
+        {
+          "name": "invocation",
+          "type": "string",
+          "required": false,
+          "description": "How to invoke: slash_command | tool_call | python_script | api_call | docker_run | mcp_tool | manual"
+        },
+        {
+          "name": "cost",
+          "type": "string",
+          "required": false,
+          "description": "free | token_cost | api_cost | compute_cost"
+        },
+        {
+          "name": "latency",
+          "type": "string",
+          "required": false,
+          "description": "instant | seconds | minutes | long_running"
+        }
+      ]
+    },
+    {
+      "name": "Actor",
+      "description": "Any entity that can perform capabilities. A person, an AI agent, a cron scheduler, a CI/CD pipeline, a webhook handler, a LangChain agent, a Sola canvas orchestrator. NOT limited to AI \u2014 your neighbour who waters your plants is an actor.",
+      "primaryLabel": "name",
+      "identifiers": [
+        "actor_id"
+      ],
+      "classification": "primary",
+      "properties": [
+        {
+          "name": "actor_id",
+          "type": "string",
+          "required": true,
+          "description": "Unique identifier"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "Name (e.g., 'Claude main', 'Explore subagent', 'Tzvika', 'canvas_v2_orchestrator', 'GitHub Actions')"
+        },
+        {
+          "name": "kind",
+          "type": "string",
+          "required": true,
+          "description": "human | ai_conversational | ai_subagent | ai_skill_agent | ai_chain | orchestrator | scheduler | ci_cd | webhook | external_service"
+        },
+        {
+          "name": "framework",
+          "type": "string",
+          "required": false,
+          "description": "Runtime: claude_code | sola_canvas | langchain | langgraph | crewai | autogen | airflow | human | system"
+        },
+        {
+          "name": "context_window",
+          "type": "string",
+          "required": false,
+          "description": "For AI: 1m | 200k | 128k. For humans: unlimited"
+        },
+        {
+          "name": "tool_access",
+          "type": "string",
+          "required": false,
+          "description": "What categories: all | read_only | code_only | domain_specific | none"
+        },
+        {
+          "name": "persistence",
+          "type": "string",
+          "required": false,
+          "description": "ephemeral | session | persistent | always_on"
+        },
+        {
+          "name": "autonomy_level",
+          "type": "string",
+          "required": false,
+          "description": "supervised | semi_autonomous | fully_autonomous"
+        }
+      ]
+    },
+    {
+      "name": "Workflow",
+      "description": "An ordered composition of steps with control flow. Can be a Claude Code skill, a Sola canvas workflow, a LangChain chain, a LangGraph graph, an Airflow DAG, a human checklist, a CI/CD pipeline, a Makefile. The sequencing IS the value.",
+      "primaryLabel": "name",
+      "identifiers": [
+        "workflow_id"
+      ],
+      "classification": "primary",
+      "properties": [
+        {
+          "name": "workflow_id",
+          "type": "string",
+          "required": true,
+          "description": "Unique identifier"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "Name (e.g., '/morning', 'canvas_v2_orchestrator', 'weekly review', 'deploy pipeline', 'research chain')"
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": true,
+          "description": "What this workflow accomplishes end-to-end"
+        },
+        {
+          "name": "topology",
+          "type": "string",
+          "required": true,
+          "description": "linear | branching | dag | loop | reactive | state_machine | human_checklist"
+        },
+        {
+          "name": "framework",
+          "type": "string",
+          "required": false,
+          "description": "Where it runs: claude_code | sola_canvas | langchain | langgraph | airflow | github_actions | human | custom"
+        },
+        {
+          "name": "trigger",
+          "type": "string",
+          "required": false,
+          "description": "What starts it: manual | scheduled | event | webhook | condition | always_on"
+        },
+        {
+          "name": "trigger_detail",
+          "type": "string",
+          "required": false,
+          "description": "Specific trigger (e.g., 'every Sunday 8pm', 'on PR merge', '/morning command')"
+        },
+        {
+          "name": "step_count",
+          "type": "number",
+          "required": false,
+          "description": "Number of steps"
+        },
+        {
+          "name": "avg_duration",
+          "type": "string",
+          "required": false,
+          "description": "Typical execution time"
+        },
+        {
+          "name": "error_handling",
+          "type": "string",
+          "required": false,
+          "description": "retry | fallback | abort | human_escalation | skip | reflect"
+        },
+        {
+          "name": "state_management",
+          "type": "string",
+          "required": false,
+          "description": "stateless | in_memory | persisted | checkpointed"
+        },
+        {
+          "name": "source_file",
+          "type": "string",
+          "required": false,
+          "description": "Where the workflow is defined (file path, URL, etc.)"
+        }
+      ]
+    },
+    {
+      "name": "Step",
+      "description": "A single position in a workflow where a capability is invoked. Carries ordering, conditions, and runtime metadata. The join point between Workflow and Capability. In Sola: ReflectionStep, WebSearchStep, SQLQueryStep. In Claude Code: each tool call in a skill. In LangChain: each node in a chain.",
+      "primaryLabel": "name",
+      "identifiers": [
+        "step_id"
+      ],
+      "classification": "structural",
+      "properties": [
+        {
+          "name": "step_id",
+          "type": "string",
+          "required": true,
+          "description": "Unique identifier"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "What this step does in context (e.g., 'Fetch calendar events', 'Run web search', 'Reflect on results')"
+        },
+        {
+          "name": "position",
+          "type": "number",
+          "required": true,
+          "description": "Order in the workflow (0-indexed). Steps at same position are parallel."
+        },
+        {
+          "name": "condition",
+          "type": "string",
+          "required": false,
+          "description": "When to execute: always | on_success | on_failure | if_condition"
+        },
+        {
+          "name": "condition_expr",
+          "type": "string",
+          "required": false,
+          "description": "The actual condition expression if conditional"
+        },
+        {
+          "name": "timeout",
+          "type": "string",
+          "required": false,
+          "description": "Max duration before escalation"
+        },
+        {
+          "name": "retry_policy",
+          "type": "string",
+          "required": false,
+          "description": "none | fixed | exponential_backoff"
+        },
+        {
+          "name": "parallelizable",
+          "type": "boolean",
+          "required": false,
+          "description": "Can run concurrently with other steps at same position"
+        }
+      ]
+    },
+    {
+      "name": "Practice",
+      "description": "A recurring workflow with quality criteria and learning feedback. Practices compound \u2014 they improve through repetition. A practice includes reflection, measurement, and evolution. Weekly review, morning routine, code review, incident response, standup. Practices graduate from projects (building the habit) to habits (embedded in life).",
+      "primaryLabel": "name",
+      "identifiers": [
+        "practice_id"
+      ],
+      "classification": "primary",
+      "properties": [
+        {
+          "name": "practice_id",
+          "type": "string",
+          "required": true,
+          "description": "Unique identifier"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "Name (e.g., 'Morning routine', 'Weekly review', 'Code review', 'Incident response')"
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": true,
+          "description": "What this practice is and why it matters"
+        },
+        {
+          "name": "cadence",
+          "type": "string",
+          "required": false,
+          "description": "daily | weekly | monthly | quarterly | on_event | continuous"
+        },
+        {
+          "name": "cadence_detail",
+          "type": "string",
+          "required": false,
+          "description": "Specific timing (e.g., 'Sunday 8pm', 'every PR', 'when incident declared')"
+        },
+        {
+          "name": "quality_criteria",
+          "type": "string",
+          "required": false,
+          "description": "How to know this was done well"
+        },
+        {
+          "name": "maturity",
+          "type": "string",
+          "required": false,
+          "description": "nascent | developing | established | habitual"
+        },
+        {
+          "name": "last_executed",
+          "type": "datetime",
+          "required": false,
+          "description": "When this was last performed"
+        },
+        {
+          "name": "execution_count",
+          "type": "number",
+          "required": false,
+          "description": "How many times performed"
+        },
+        {
+          "name": "area",
+          "type": "string",
+          "required": false,
+          "description": "Life/work area: health | work | home | financial | personal"
+        }
+      ]
+    },
+    {
+      "name": "Integration",
+      "description": "An external system connection \u2014 MCP server, API endpoint, database driver, message queue. Provides a bundle of capabilities. Has auth, health, rate limits.",
+      "primaryLabel": "name",
+      "identifiers": [
+        "integration_id"
+      ],
+      "classification": "supporting",
+      "properties": [
+        {
+          "name": "integration_id",
+          "type": "string",
+          "required": true,
+          "description": "Unique identifier"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "Display name (e.g., Slack, Jira, PostHog)"
+        },
+        {
+          "name": "protocol",
+          "type": "string",
+          "required": true,
+          "description": "mcp | rest_api | graphql | grpc | sdk | cli | sql | gremlin | cypher"
+        },
+        {
+          "name": "auth_type",
+          "type": "string",
+          "required": false,
+          "description": "oauth | token | api_key | browser_token | rsa_key | none"
+        },
+        {
+          "name": "auth_status",
+          "type": "string",
+          "required": false,
+          "description": "active | expired | not_configured | blocked"
+        },
+        {
+          "name": "health",
+          "type": "string",
+          "required": false,
+          "description": "healthy | degraded | down | unknown"
+        },
+        {
+          "name": "tool_count",
+          "type": "number",
+          "required": false,
+          "description": "Number of capabilities this integration provides"
+        },
+        {
+          "name": "source",
+          "type": "string",
+          "required": false,
+          "description": "mcp-registry | internal | composio | custom"
+        },
+        {
+          "name": "vendor",
+          "type": "string",
+          "required": false,
+          "description": "Who provides this integration"
+        }
+      ]
+    },
+    {
+      "name": "Resource",
+      "description": "Infrastructure or data dependency. Docker container, database, credential, API key, compute budget, file system, model endpoint.",
+      "primaryLabel": "name",
+      "identifiers": [
+        "resource_id"
+      ],
+      "classification": "supporting",
+      "properties": [
+        {
+          "name": "resource_id",
+          "type": "string",
+          "required": true,
+          "description": "Unique identifier"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "Display name"
+        },
+        {
+          "name": "resource_type",
+          "type": "string",
+          "required": true,
+          "description": "database | container | credential | filesystem | api_endpoint | model | runtime | service"
+        },
+        {
+          "name": "availability",
+          "type": "string",
+          "required": false,
+          "description": "always | on_demand | requires_setup | conditional"
+        },
+        {
+          "name": "location",
+          "type": "string",
+          "required": false,
+          "description": "local | cloud | hybrid"
+        },
+        {
+          "name": "health_check",
+          "type": "string",
+          "required": false,
+          "description": "How to verify availability"
+        },
+        {
+          "name": "cost_per_use",
+          "type": "string",
+          "required": false,
+          "description": "If applicable (e.g., '$0.003/1K tokens')"
+        }
+      ]
+    },
+    {
+      "name": "Playbook",
+      "description": "A selected workflow bound to a specific goal. The operational commitment: 'we are running THIS workflow to achieve THIS goal.' Playbooks have status (planned, active, completed, abandoned), track progress through steps, and accumulate execution history. A Workflow is a template; a Playbook is an instance.",
+      "primaryLabel": "name",
+      "identifiers": [
+        "playbook_id"
+      ],
+      "classification": "operational",
+      "properties": [
+        {
+          "name": "playbook_id",
+          "type": "string",
+          "required": true,
+          "description": "Unique identifier"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "What this playbook is for (e.g., 'Morning routine 2026-03-08', 'Investigate auth regression')"
+        },
+        {
+          "name": "goal",
+          "type": "string",
+          "required": true,
+          "description": "What we're trying to achieve"
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "required": true,
+          "description": "planned | active | paused | completed | abandoned"
+        },
+        {
+          "name": "current_step",
+          "type": "number",
+          "required": false,
+          "description": "Which step position we're at (0-indexed)"
+        },
+        {
+          "name": "started_at",
+          "type": "datetime",
+          "required": false,
+          "description": "When execution began"
+        },
+        {
+          "name": "completed_at",
+          "type": "datetime",
+          "required": false,
+          "description": "When finished (if finished)"
+        },
+        {
+          "name": "outcome",
+          "type": "string",
+          "required": false,
+          "description": "success | partial | failed | abandoned \u2014 how it ended"
+        },
+        {
+          "name": "outcome_notes",
+          "type": "string",
+          "required": false,
+          "description": "What actually happened \u2014 learnings, surprises, results"
+        },
+        {
+          "name": "total_cost",
+          "type": "string",
+          "required": false,
+          "description": "Accumulated cost (tokens, API calls, time)"
+        },
+        {
+          "name": "context",
+          "type": "string",
+          "required": false,
+          "description": "Session ID, conversation ID, or other context reference"
+        }
+      ]
+    },
+    {
+      "name": "Execution",
+      "description": "A single invocation of a capability by an actor. The atomic record of 'X did Y at time T with result Z.' Executions are immutable \u2014 they record what happened, not what should happen. Over time, execution data feeds back into capability reliability scores and practice maturity.",
+      "primaryLabel": "name",
+      "identifiers": [
+        "execution_id"
+      ],
+      "classification": "operational",
+      "properties": [
+        {
+          "name": "execution_id",
+          "type": "string",
+          "required": true,
+          "description": "Unique identifier (e.g., timestamp-based)"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "Short description of what was done"
+        },
+        {
+          "name": "started_at",
+          "type": "datetime",
+          "required": true,
+          "description": "When execution began"
+        },
+        {
+          "name": "completed_at",
+          "type": "datetime",
+          "required": false,
+          "description": "When finished"
+        },
+        {
+          "name": "duration_ms",
+          "type": "number",
+          "required": false,
+          "description": "How long it took in milliseconds"
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "required": true,
+          "description": "success | failed | timeout | skipped | cancelled"
+        },
+        {
+          "name": "error",
+          "type": "string",
+          "required": false,
+          "description": "Error message if failed"
+        },
+        {
+          "name": "input_summary",
+          "type": "string",
+          "required": false,
+          "description": "What was passed in (truncated for privacy)"
+        },
+        {
+          "name": "output_summary",
+          "type": "string",
+          "required": false,
+          "description": "What came back (truncated)"
+        },
+        {
+          "name": "cost",
+          "type": "string",
+          "required": false,
+          "description": "Resource cost (tokens, API calls)"
+        },
+        {
+          "name": "quality_score",
+          "type": "number",
+          "required": false,
+          "description": "0-1 rating of output quality (manual or automated)"
+        },
+        {
+          "name": "context",
+          "type": "string",
+          "required": false,
+          "description": "Session/conversation reference"
+        }
+      ]
+    },
+    {
+      "name": "Decision",
+      "description": "A routing decision made during execution. Why was THIS capability chosen over alternatives? Why was THIS branch taken? Decisions create an audit trail for the graph's own reasoning. They also feed back into the graph: if a decision consistently leads to bad outcomes, the routing logic can learn.",
+      "primaryLabel": "name",
+      "identifiers": [
+        "decision_id"
+      ],
+      "classification": "operational",
+      "properties": [
+        {
+          "name": "decision_id",
+          "type": "string",
+          "required": true,
+          "description": "Unique identifier"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "What was decided (e.g., 'Use Grep instead of Explore agent', 'Skip web search \u2014 graph has enough context')"
+        },
+        {
+          "name": "decided_at",
+          "type": "datetime",
+          "required": true,
+          "description": "When the decision was made"
+        },
+        {
+          "name": "reason",
+          "type": "string",
+          "required": true,
+          "description": "Why this choice was made"
+        },
+        {
+          "name": "alternatives_considered",
+          "type": "string",
+          "required": false,
+          "description": "What else was possible (comma-separated capability IDs)"
+        },
+        {
+          "name": "decision_type",
+          "type": "string",
+          "required": false,
+          "description": "capability_selection | routing | escalation | fallback | abort"
+        },
+        {
+          "name": "confidence",
+          "type": "number",
+          "required": false,
+          "description": "0-1 how confident the decision-maker was"
+        },
+        {
+          "name": "outcome_validated",
+          "type": "boolean",
+          "required": false,
+          "description": "Was this decision later validated as good/bad?"
+        },
+        {
+          "name": "outcome_quality",
+          "type": "number",
+          "required": false,
+          "description": "0-1 how well did this decision work out?"
+        }
+      ]
+    },
+    {
+      "name": "CapabilityDomain",
+      "description": "A knowledge or functional domain that capabilities operate within. Maps to Sv2 ontology domains.",
+      "primaryLabel": "name",
+      "identifiers": [
+        "domain_id"
+      ],
+      "classification": "taxonomic",
+      "properties": [
+        {
+          "name": "domain_id",
+          "type": "string",
+          "required": true,
+          "description": "Unique identifier"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "Display name"
+        },
+        {
+          "name": "domain_type",
+          "type": "string",
+          "required": false,
+          "description": "sv2_ontology | functional_category | external_taxonomy"
+        },
+        {
+          "name": "sv2_domain",
+          "type": "string",
+          "required": false,
+          "description": "Corresponding Sv2 domain name if applicable"
+        }
+      ]
+    }
+  ],
+  "relationshipTypes": [
+    {
+      "name": "CAN_PERFORM",
+      "description": "Actor is able to use this capability. The access-control edge.",
+      "sourceEntityType": "Actor",
+      "targetEntityType": "Capability",
+      "cardinality": "many-to-many",
+      "properties": [
+        {
+          "name": "proficiency",
+          "type": "string",
+          "required": false,
+          "description": "native | expert | competent | novice"
+        },
+        {
+          "name": "reliability",
+          "type": "number",
+          "required": false,
+          "description": "0-1 success rate"
+        },
+        {
+          "name": "needs_approval",
+          "type": "boolean",
+          "required": false,
+          "description": "Whether human must approve each use"
+        }
+      ]
+    },
+    {
+      "name": "CONTAINS_STEP",
+      "description": "Workflow contains this step at a specific position.",
+      "sourceEntityType": "Workflow",
+      "targetEntityType": "Step",
+      "cardinality": "one-to-many"
+    },
+    {
+      "name": "INVOKES",
+      "description": "Step invokes this capability when executed. The join between workflows and capabilities.",
+      "sourceEntityType": "Step",
+      "targetEntityType": "Capability",
+      "cardinality": "many-to-one"
+    },
+    {
+      "name": "NEXT_STEP",
+      "description": "Control flow \u2014 after this step, go to that step. Multiple NEXT_STEP from one step = branching.",
+      "sourceEntityType": "Step",
+      "targetEntityType": "Step",
+      "cardinality": "many-to-many",
+      "properties": [
+        {
+          "name": "condition",
+          "type": "string",
+          "required": false,
+          "description": "always | on_success | on_failure | if_condition"
+        },
+        {
+          "name": "condition_expr",
+          "type": "string",
+          "required": false,
+          "description": "The condition expression"
+        }
+      ]
+    },
+    {
+      "name": "EXECUTES",
+      "description": "Practice runs this workflow as its core procedure.",
+      "sourceEntityType": "Practice",
+      "targetEntityType": "Workflow",
+      "cardinality": "many-to-one"
+    },
+    {
+      "name": "OWNED_BY",
+      "description": "Practice is owned/championed by this actor.",
+      "sourceEntityType": "Practice",
+      "targetEntityType": "Actor",
+      "cardinality": "many-to-one"
+    },
+    {
+      "name": "ORCHESTRATES",
+      "description": "Actor runs this workflow (is the executor/scheduler).",
+      "sourceEntityType": "Actor",
+      "targetEntityType": "Workflow",
+      "cardinality": "many-to-many"
+    },
+    {
+      "name": "DELEGATES_TO",
+      "description": "Actor delegates work to another actor (Claude spawns subagent, PM assigns to engineer, orchestrator calls agent).",
+      "sourceEntityType": "Actor",
+      "targetEntityType": "Actor",
+      "cardinality": "many-to-many",
+      "properties": [
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "What kind of work is delegated"
+        },
+        {
+          "name": "mechanism",
+          "type": "string",
+          "required": false,
+          "description": "spawn | assign | invoke | schedule"
+        }
+      ]
+    },
+    {
+      "name": "REQUIRES",
+      "description": "Capability needs this resource to function. Hard precondition.",
+      "sourceEntityType": "Capability",
+      "targetEntityType": "Resource",
+      "cardinality": "many-to-many",
+      "properties": [
+        {
+          "name": "requirement_type",
+          "type": "string",
+          "required": false,
+          "description": "hard | soft"
+        },
+        {
+          "name": "fallback",
+          "type": "string",
+          "required": false,
+          "description": "What to do if unavailable"
+        }
+      ]
+    },
+    {
+      "name": "REQUIRES_INTEGRATION",
+      "description": "Capability needs this integration (MCP server, API) to function.",
+      "sourceEntityType": "Capability",
+      "targetEntityType": "Integration",
+      "cardinality": "many-to-many"
+    },
+    {
+      "name": "PROVIDED_BY",
+      "description": "Capability is provided by this integration. The integration bundles this tool.",
+      "sourceEntityType": "Capability",
+      "targetEntityType": "Integration",
+      "cardinality": "many-to-one"
+    },
+    {
+      "name": "COMPOSES",
+      "description": "Capability calls or chains into another capability. Direct composition outside of a workflow.",
+      "sourceEntityType": "Capability",
+      "targetEntityType": "Capability",
+      "cardinality": "many-to-many",
+      "properties": [
+        {
+          "name": "composition_type",
+          "type": "string",
+          "required": false,
+          "description": "sequential | parallel | conditional | fallback"
+        }
+      ]
+    },
+    {
+      "name": "EXTENDS",
+      "description": "Capability specializes another (e.g., ReflectionForQueryTabStep extends ReflectionStep).",
+      "sourceEntityType": "Capability",
+      "targetEntityType": "Capability",
+      "cardinality": "many-to-one"
+    },
+    {
+      "name": "CONFLICTS_WITH",
+      "description": "These capabilities cannot run simultaneously.",
+      "sourceEntityType": "Capability",
+      "targetEntityType": "Capability",
+      "cardinality": "many-to-many",
+      "properties": [
+        {
+          "name": "conflict_type",
+          "type": "string",
+          "required": false,
+          "description": "resource_contention | semantic | auth | port"
+        }
+      ]
+    },
+    {
+      "name": "ALTERNATIVE_TO",
+      "description": "These capabilities can substitute for each other \u2014 same output, different implementation.",
+      "sourceEntityType": "Capability",
+      "targetEntityType": "Capability",
+      "cardinality": "many-to-many",
+      "properties": [
+        {
+          "name": "tradeoff",
+          "type": "string",
+          "required": false,
+          "description": "What you gain/lose by switching"
+        }
+      ]
+    },
+    {
+      "name": "OPERATES_ON",
+      "description": "Capability works within this knowledge domain.",
+      "sourceEntityType": "Capability",
+      "targetEntityType": "CapabilityDomain",
+      "cardinality": "many-to-many"
+    },
+    {
+      "name": "DEPENDS_ON",
+      "description": "Integration requires this resource.",
+      "sourceEntityType": "Integration",
+      "targetEntityType": "Resource",
+      "cardinality": "many-to-many"
+    },
+    {
+      "name": "IMPROVES",
+      "description": "Practice evolved from a previous version. Learning lineage.",
+      "sourceEntityType": "Practice",
+      "targetEntityType": "Practice",
+      "cardinality": "many-to-one"
+    },
+    {
+      "name": "WORKFLOW_REQUIRES",
+      "description": "Workflow depends on this resource being available before execution.",
+      "sourceEntityType": "Workflow",
+      "targetEntityType": "Resource",
+      "cardinality": "many-to-many"
+    },
+    {
+      "name": "INSTANTIATES",
+      "description": "Playbook is an instance of this workflow template. The binding from 'what could run' to 'what IS running.'",
+      "sourceEntityType": "Playbook",
+      "targetEntityType": "Workflow",
+      "cardinality": "many-to-one"
+    },
+    {
+      "name": "TARGETS",
+      "description": "Playbook is pursuing this goal. Connects operational execution to strategic intent. Can reference work domain Goal entities via cross-domain functor.",
+      "sourceEntityType": "Playbook",
+      "targetEntityType": "CapabilityDomain",
+      "cardinality": "many-to-one"
+    },
+    {
+      "name": "PART_OF",
+      "description": "Execution belongs to this playbook. Links atomic actions to their strategic context.",
+      "sourceEntityType": "Execution",
+      "targetEntityType": "Playbook",
+      "cardinality": "many-to-one"
+    },
+    {
+      "name": "USED_CAPABILITY",
+      "description": "Execution invoked this capability. The historical record of what was actually used.",
+      "sourceEntityType": "Execution",
+      "targetEntityType": "Capability",
+      "cardinality": "many-to-one"
+    },
+    {
+      "name": "PERFORMED_BY",
+      "description": "Execution was performed by this actor. Who actually did the work.",
+      "sourceEntityType": "Execution",
+      "targetEntityType": "Actor",
+      "cardinality": "many-to-one"
+    },
+    {
+      "name": "AT_STEP",
+      "description": "Execution occurred at this step position in the workflow. Links execution trace to workflow structure.",
+      "sourceEntityType": "Execution",
+      "targetEntityType": "Step",
+      "cardinality": "many-to-one"
+    },
+    {
+      "name": "DECIDED",
+      "description": "Decision was made during this execution. Why this path was taken.",
+      "sourceEntityType": "Execution",
+      "targetEntityType": "Decision",
+      "cardinality": "one-to-many"
+    },
+    {
+      "name": "CHOSE",
+      "description": "Decision selected this capability over alternatives.",
+      "sourceEntityType": "Decision",
+      "targetEntityType": "Capability",
+      "cardinality": "many-to-one"
+    },
+    {
+      "name": "REJECTED",
+      "description": "Decision explicitly rejected this alternative capability.",
+      "sourceEntityType": "Decision",
+      "targetEntityType": "Capability",
+      "cardinality": "many-to-many"
+    },
+    {
+      "name": "FOLLOWED_BY",
+      "description": "Execution sequence \u2014 this execution was followed by that one. Temporal ordering within a playbook.",
+      "sourceEntityType": "Execution",
+      "targetEntityType": "Execution",
+      "cardinality": "one-to-one"
+    },
+    {
+      "name": "TRIGGERED_BY",
+      "description": "Playbook was triggered by this practice's cadence. Links operational runs to recurring commitments.",
+      "sourceEntityType": "Playbook",
+      "targetEntityType": "Practice",
+      "cardinality": "many-to-one"
+    }
+  ],
+  "significance": {
+    "mode": "mixed",
+    "dimensions": [
+      {
+        "name": "composability",
+        "description": "How many other capabilities, workflows, or practices does this enable? High fan-in/fan-out in COMPOSES + INVOKES = leverage point.",
+        "weight": 0.25,
+        "direction": "opportunity",
+        "computation": {
+          "type": "custom",
+          "customFunction": "compute_composability"
+        }
+      },
+      {
+        "name": "autonomy",
+        "description": "Can actors use this without human gate-keeping? Autonomous capabilities unlock more workflow composition.",
+        "weight": 0.2,
+        "direction": "opportunity",
+        "computation": {
+          "type": "custom",
+          "customFunction": "compute_autonomy"
+        }
+      },
+      {
+        "name": "breadth",
+        "description": "How many different actors and frameworks can use this? Cross-framework capability > locked-in capability.",
+        "weight": 0.2,
+        "direction": "opportunity",
+        "computation": {
+          "type": "custom",
+          "customFunction": "compute_breadth"
+        }
+      },
+      {
+        "name": "dependency_risk",
+        "description": "External dependencies that can fail. More REQUIRES edges with fragile resources = more risk.",
+        "weight": 0.2,
+        "direction": "risk",
+        "computation": {
+          "type": "custom",
+          "customFunction": "compute_dependency_risk"
+        }
+      },
+      {
+        "name": "activation_value",
+        "description": "For non-activated capabilities: how much value would activating this add?",
+        "weight": 0.15,
+        "direction": "opportunity",
+        "computation": {
+          "type": "custom",
+          "customFunction": "compute_activation_value"
+        }
+      }
+    ]
+  },
+  "resolutionRules": {
+    "Capability": {
+      "identifiers": [
+        "capability_id"
+      ],
+      "matchStrategies": [
+        {
+          "type": "exact",
+          "field": "capability_id"
+        },
+        {
+          "type": "fuzzy",
+          "field": "name",
+          "threshold": 0.85
+        }
+      ]
+    },
+    "Actor": {
+      "identifiers": [
+        "actor_id"
+      ],
+      "matchStrategies": [
+        {
+          "type": "exact",
+          "field": "actor_id"
+        },
+        {
+          "type": "fuzzy",
+          "field": "name",
+          "threshold": 0.85
+        }
+      ]
+    },
+    "Workflow": {
+      "identifiers": [
+        "workflow_id"
+      ],
+      "matchStrategies": [
+        {
+          "type": "exact",
+          "field": "workflow_id"
+        },
+        {
+          "type": "fuzzy",
+          "field": "name",
+          "threshold": 0.85
+        }
+      ]
+    },
+    "Integration": {
+      "identifiers": [
+        "integration_id"
+      ],
+      "matchStrategies": [
+        {
+          "type": "exact",
+          "field": "integration_id"
+        }
+      ]
+    },
+    "Resource": {
+      "identifiers": [
+        "resource_id"
+      ],
+      "matchStrategies": [
+        {
+          "type": "exact",
+          "field": "resource_id"
+        }
+      ]
+    },
+    "Playbook": {
+      "identifiers": [
+        "playbook_id"
+      ],
+      "matchStrategies": [
+        {
+          "type": "exact",
+          "field": "playbook_id"
+        }
+      ]
+    },
+    "Execution": {
+      "identifiers": [
+        "execution_id"
+      ],
+      "matchStrategies": [
+        {
+          "type": "exact",
+          "field": "execution_id"
+        }
+      ]
+    },
+    "Decision": {
+      "identifiers": [
+        "decision_id"
+      ],
+      "matchStrategies": [
+        {
+          "type": "exact",
+          "field": "decision_id"
+        }
+      ]
+    }
+  },
+  "metadata": {
+    "author": "Tzvika + Claude",
+    "createdAt": "2026-03-08",
+    "tags": [
+      "capabilities",
+      "workflows",
+      "agents",
+      "practices",
+      "framework-agnostic",
+      "orchestration"
+    ],
+    "sources": [
+      "SkillNet (arxiv:2603.04448) \u2014 200K+ skill graph",
+      "Sola canvas_v2_orchestrator \u2014 step-based workflow with reflection (from code graph)",
+      "Sola workflow_agent \u2014 LLM-powered workflow creation (from code graph)",
+      "Sola DAG system \u2014 data pipeline orchestration (from code graph)",
+      "Sola step types: WebSearchStep, ReflectionStep, SQLQueryStep, GraphResearchStep, FindPathsStep (from code graph)",
+      "Claude Code skills/commands \u2014 slash-command workflows",
+      "GTD methodology \u2014 practices as recurring processes with review",
+      "MCP Registry \u2014 16K+ server integrations"
+    ]
+  },
+  "constructiveOverrides": [
+    {
+      "element": "decision",
+      "elementType": "entity",
+      "pattern": "Ontology-first migration to Sv2",
+      "justification": "Write the practice ontology JSON first \u2014 it serves as both the extraction prompt (Phase A, now) and the graph schema (Phase B, when Sv2 is running). Zero throwaway work. The ontology tells the agent what to look for; the graph stores what it finds.",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-09"
+    },
+    {
+      "element": "convention",
+      "elementType": "entity",
+      "pattern": "Compound is Phase 10, not a separate skill to remember",
+      "justification": "Knowledge extraction after coding sessions must be baked into the engineering workflow (Phase 10) rather than being a standalone skill that requires someone to remember to invoke it. Workflows that depend on memory fail; workflows that are part of the process succeed.",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-09"
+    },
+    {
+      "element": "decision",
+      "elementType": "entity",
+      "pattern": "CS Agent v2 full engineering workflow in ~3 hours",
+      "justification": "The effort estimation pattern holds again. What looks like \"weeks of architecture work\" is hours when both systems are already understood, GitNexus gives instant production alignment, and Spekit prevents wandering. V1 shippable in hour 1, elite loop made it good in the next two.",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-09"
+    },
+    {
+      "element": "decision",
+      "elementType": "entity",
+      "pattern": "Elite loop MUST include production alignment via GitNexus",
+      "justification": "The elite loop (Direction \u2192 Completeness \u2192 Creative) is incomplete without a 4th step: Production Alignment. After the 3 design runs, query the production codebase via GitNexus to find existing patterns. Classify each design decision as EXACT MATCH / SIMILAR / NO PRECEDENT / CONTRADICTS. This turns the elite loop from \"design in isolation\" to \"design that converges with the team's existing work.\"",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-09"
+    },
+    {
+      "element": "decision",
+      "elementType": "entity",
+      "pattern": "Build CT Natively in Python, Not Use CQL",
+      "justification": "CQL (Conexus AI's Categorical Query Language) is the closest existing tool to what Sv2 needs \u2014 functorial data migration with a theorem prover. We downloaded the JAR, wrote a CQL schema translation, and discovered: it's a Java Swing IDE with no headless/CLI mode. The math is identical to what we need but the packaging is wrong. Decision: implement the categorical constructions directly in Python inside `src/categorical/`, native to the pipeline.",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-09"
+    },
+    {
+      "element": "convention",
+      "elementType": "entity",
+      "pattern": "Two Stacks Only",
+      "justification": "The work system maintains exactly two stacks: (1) Sv2 Engine at `~/Documents/my-work-system/projects/Sv2/` (ontology engine, PuppyGraph, research pipeline) and (2) Sola Production at `~/code/sola/` (production codebase, GitNexus). Bridge: `ingest_code.py` reads GitNexus \u2192 writes to PuppyGraph. All intermediate stacks (Graphiti/Neo4j, TypeDB, old PuppyGraph, book-cruncher, one-off analytics scripts) are archived or deleted. New capabilities go into Sv2, not new stacks.",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-09"
+    },
+    {
+      "element": "decision",
+      "elementType": "entity",
+      "pattern": "Ontology-first migration to Sv2",
+      "justification": "Write the practice ontology JSON first \u2014 it serves as both the extraction prompt (Phase A, now) and the graph schema (Phase B, when Sv2 is running). Zero throwaway work. The ontology tells the agent what to look for; the graph stores what it finds.",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-09"
+    },
+    {
+      "element": "convention",
+      "elementType": "entity",
+      "pattern": "Compound is Phase 10, not a separate skill to remember",
+      "justification": "Knowledge extraction after coding sessions must be baked into the engineering workflow (Phase 10) rather than being a standalone skill that requires someone to remember to invoke it. Workflows that depend on memory fail; workflows that are part of the process succeed.",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-09"
+    },
+    {
+      "element": "decision",
+      "elementType": "entity",
+      "pattern": "CS Agent v2 full engineering workflow in ~3 hours",
+      "justification": "The effort estimation pattern holds again. What looks like \"weeks of architecture work\" is hours when both systems are already understood, GitNexus gives instant production alignment, and Spekit prevents wandering. V1 shippable in hour 1, elite loop made it good in the next two.",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-09"
+    },
+    {
+      "element": "decision",
+      "elementType": "entity",
+      "pattern": "Elite loop MUST include production alignment via GitNexus",
+      "justification": "The elite loop (Direction \u2192 Completeness \u2192 Creative) is incomplete without a 4th step: Production Alignment. After the 3 design runs, query the production codebase via GitNexus to find existing patterns. Classify each design decision as EXACT MATCH / SIMILAR / NO PRECEDENT / CONTRADICTS. This turns the elite loop from \"design in isolation\" to \"design that converges with the team's existing work.\"",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-09"
+    },
+    {
+      "element": "decision",
+      "elementType": "entity",
+      "pattern": "Build CT Natively in Python, Not Use CQL",
+      "justification": "CQL (Conexus AI's Categorical Query Language) is the closest existing tool to what Sv2 needs \u2014 functorial data migration with a theorem prover. We downloaded the JAR, wrote a CQL schema translation, and discovered: it's a Java Swing IDE with no headless/CLI mode. The math is identical to what we need but the packaging is wrong. Decision: implement the categorical constructions directly in Python inside `src/categorical/`, native to the pipeline.",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-09"
+    },
+    {
+      "element": "convention",
+      "elementType": "entity",
+      "pattern": "Two Stacks Only",
+      "justification": "The work system maintains exactly two stacks: (1) Sv2 Engine at `~/Documents/my-work-system/projects/Sv2/` (ontology engine, PuppyGraph, research pipeline) and (2) Sola Production at `~/code/sola/` (production codebase, GitNexus). Bridge: `ingest_code.py` reads GitNexus \u2192 writes to PuppyGraph. All intermediate stacks (Graphiti/Neo4j, TypeDB, old PuppyGraph, book-cruncher, one-off analytics scripts) are archived or deleted. New capabilities go into Sv2, not new stacks.",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-09"
+    },
+    {
+      "element": "decision",
+      "elementType": "entity",
+      "pattern": "Derive Flow Entity Types from Existing Capability Model",
+      "justification": "FlowDefinition already declares Capability objects with requires/produces (artifact types like \"canvas\", \"query\", \"risk\"). Instead of adding new input_entity_types/output_entity_types properties to 48 flow files, resolve existing capability terms against Cat's entity type index at startup. 'marketsegment' \u2192 'MarketSegment', 'canvas' \u2192 'Canvas' (if it exists as an entity type in any domain).",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-20"
+    },
+    {
+      "element": "anti_pattern",
+      "elementType": "entity",
+      "pattern": "Bypassing the System You Built",
+      "justification": "When asked to produce a market analysis of Sv2, Claude defaulted to ad-hoc web searches and manual synthesis \u2014 the exact workflow Sv2 is designed to replace. Tzvika caught it: \"are you using an ontology for this task?\" The answer was no. The system has a research pipeline that takes an ontology.json, runs multi-pass research (discovery \u2192 gap analysis \u2192 validation), produces scored entities, vision, playbook, and narrative. Instead of using it, Claude did the old way: search, copy, paste, synthesize by vibes.",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-20"
+    },
+    {
+      "element": "decision",
+      "elementType": "entity",
+      "pattern": "Ontology-first migration to Sv2",
+      "justification": "Write the practice ontology JSON first \u2014 it serves as both the extraction prompt (Phase A, now) and the graph schema (Phase B, when Sv2 is running). Zero throwaway work. The ontology tells the agent what to look for; the graph stores what it finds.",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-20"
+    },
+    {
+      "element": "convention",
+      "elementType": "entity",
+      "pattern": "Compound is Phase 10, not a separate skill to remember",
+      "justification": "Knowledge extraction after coding sessions must be baked into the engineering workflow (Phase 10) rather than being a standalone skill that requires someone to remember to invoke it. Workflows that depend on memory fail; workflows that are part of the process succeed.",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-20"
+    },
+    {
+      "element": "decision",
+      "elementType": "entity",
+      "pattern": "CS Agent v2 full engineering workflow in ~3 hours",
+      "justification": "The effort estimation pattern holds again. What looks like \"weeks of architecture work\" is hours when both systems are already understood, GitNexus gives instant production alignment, and Spekit prevents wandering. V1 shippable in hour 1, elite loop made it good in the next two.",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-20"
+    },
+    {
+      "element": "decision",
+      "elementType": "entity",
+      "pattern": "Elite loop MUST include production alignment via GitNexus",
+      "justification": "The elite loop (Direction \u2192 Completeness \u2192 Creative) is incomplete without a 4th step: Production Alignment. After the 3 design runs, query the production codebase via GitNexus to find existing patterns. Classify each design decision as EXACT MATCH / SIMILAR / NO PRECEDENT / CONTRADICTS. This turns the elite loop from \"design in isolation\" to \"design that converges with the team's existing work.\"",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-20"
+    },
+    {
+      "element": "decision",
+      "elementType": "entity",
+      "pattern": "Build CT Natively in Python, Not Use CQL",
+      "justification": "CQL (Conexus AI's Categorical Query Language) is the closest existing tool to what Sv2 needs \u2014 functorial data migration with a theorem prover. We downloaded the JAR, wrote a CQL schema translation, and discovered: it's a Java Swing IDE with no headless/CLI mode. The math is identical to what we need but the packaging is wrong. Decision: implement the categorical constructions directly in Python inside `src/categorical/`, native to the pipeline.",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-20"
+    },
+    {
+      "element": "convention",
+      "elementType": "entity",
+      "pattern": "Two Stacks Only",
+      "justification": "The work system maintains exactly two stacks: (1) Sv2 Engine at `~/Documents/my-work-system/projects/Sv2/` (ontology engine, PuppyGraph, research pipeline) and (2) Sola Production at `~/code/sola/` (production codebase, GitNexus). Bridge: `ingest_code.py` reads GitNexus \u2192 writes to PuppyGraph. All intermediate stacks (Graphiti/Neo4j, TypeDB, old PuppyGraph, book-cruncher, one-off analytics scripts) are archived or deleted. New capabilities go into Sv2, not new stacks.",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-20"
+    }
+  ]
+}

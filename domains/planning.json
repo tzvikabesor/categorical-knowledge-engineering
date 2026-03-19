@@ -1,0 +1,518 @@
+{
+  "id": "cascading-plans-v1",
+  "name": "Cascading Plans",
+  "version": "1.0.19",
+  "type": "practice",
+  "domain": "planning",
+  "description": "Fractal planning cascade \u2014 every plan has the same structure (goal, reasoning, tasks, forsaken tasks, decisions, blockers, learnings, next action) and links to a parent plan. Traces any task up to the vision. Captures what was deliberately NOT done and why. Surfaces staleness, blockedness, decision debt, and cascade health.",
+  "purpose": "enabling",
+  "composesWith": [
+    "*",
+    "Developer Practice",
+    "Capabilities, Agents, Workflows & Practices",
+    "Work Intelligence",
+    "R&D Management",
+    "DevOps Engineering Effectiveness",
+    "IT Operations",
+    "Personal Needs Intelligence",
+    "HR Workforce Intelligence",
+    "Sola Engineering Intelligence",
+    "Sola Organizational Intelligence"
+  ],
+  "entityTypes": [
+    {
+      "name": "Plan",
+      "description": "A planning node at any level of the cascade \u2014 vision, quarter, root, area, project, sub-project. Same schema at every level. Each plan references a parent plan (except the vision root), contains tasks, and tracks decisions, blockers, and learnings.",
+      "properties": [
+        {
+          "name": "plan_id",
+          "type": "string",
+          "required": true,
+          "description": "Unique identifier (e.g., 'vision', 'q1-2026', 'root', 'area-work', 'proj-sv2')"
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "Human-readable plan name"
+        },
+        {
+          "name": "level",
+          "type": "string",
+          "required": true,
+          "description": "Cascade level: vision, quarter, root, area, project, sub-project"
+        },
+        {
+          "name": "goal",
+          "type": "string",
+          "required": true,
+          "description": "What this plan aims to achieve"
+        },
+        {
+          "name": "reasoning",
+          "type": "string",
+          "required": false,
+          "description": "Why this goal matters \u2014 traces to parent plan's purpose"
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "required": true,
+          "description": "Plan status: active, stalled, completed, on_hold, archived"
+        },
+        {
+          "name": "created_at",
+          "type": "datetime",
+          "required": false,
+          "description": "When this plan was created"
+        },
+        {
+          "name": "last_updated",
+          "type": "datetime",
+          "required": true,
+          "description": "When this plan was last meaningfully updated"
+        },
+        {
+          "name": "planned_task_count",
+          "type": "number",
+          "required": false,
+          "description": "Total planned tasks in this plan"
+        },
+        {
+          "name": "completed_task_count",
+          "type": "number",
+          "required": false,
+          "description": "Tasks completed in this plan"
+        },
+        {
+          "name": "forsaken_task_count",
+          "type": "number",
+          "required": false,
+          "description": "Tasks deliberately dropped with reason"
+        }
+      ],
+      "primaryLabel": "title",
+      "identifiers": [
+        "plan_id"
+      ]
+    },
+    {
+      "name": "Decision",
+      "description": "A decision made or pending within a plan \u2014 captures options considered, what was chosen, and why. Pending decisions are decision debt.",
+      "properties": [
+        {
+          "name": "decision_id",
+          "type": "string",
+          "required": true,
+          "description": "Unique identifier"
+        },
+        {
+          "name": "question",
+          "type": "string",
+          "required": true,
+          "description": "The decision question \u2014 what needs to be decided"
+        },
+        {
+          "name": "options",
+          "type": "string",
+          "required": false,
+          "description": "Comma-separated list of options considered"
+        },
+        {
+          "name": "chosen",
+          "type": "string",
+          "required": false,
+          "description": "The option that was chosen (null if pending)"
+        },
+        {
+          "name": "rationale",
+          "type": "string",
+          "required": false,
+          "description": "Why this option was chosen"
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "required": true,
+          "description": "Decision status: pending, decided, revisiting"
+        },
+        {
+          "name": "decided_at",
+          "type": "datetime",
+          "required": false,
+          "description": "When the decision was made"
+        },
+        {
+          "name": "created_at",
+          "type": "datetime",
+          "required": true,
+          "description": "When the decision was first identified"
+        }
+      ],
+      "primaryLabel": "question",
+      "identifiers": [
+        "decision_id"
+      ]
+    },
+    {
+      "name": "Blocker",
+      "description": "Something preventing progress on a plan \u2014 external dependency, waiting for someone, missing resource. Tracks when the block started (since date) for staleness detection.",
+      "properties": [
+        {
+          "name": "blocker_id",
+          "type": "string",
+          "required": true,
+          "description": "Unique identifier"
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": true,
+          "description": "What is blocking progress"
+        },
+        {
+          "name": "blocker_type",
+          "type": "string",
+          "required": false,
+          "description": "Type: waiting_for_person, waiting_for_decision, external_dependency, missing_resource"
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "required": true,
+          "description": "Blocker status: active, resolved, stale"
+        },
+        {
+          "name": "since",
+          "type": "datetime",
+          "required": true,
+          "description": "When this block started \u2014 used for staleness tracking"
+        },
+        {
+          "name": "resolved_at",
+          "type": "datetime",
+          "required": false,
+          "description": "When the blocker was resolved"
+        },
+        {
+          "name": "waiting_for",
+          "type": "string",
+          "required": false,
+          "description": "Who or what we're waiting for"
+        }
+      ],
+      "primaryLabel": "description",
+      "identifiers": [
+        "blocker_id"
+      ]
+    },
+    {
+      "name": "Learning",
+      "description": "An insight captured during plan execution \u2014 what happened, what was learned, why it matters. The meta-system feedback loop.",
+      "properties": [
+        {
+          "name": "learning_id",
+          "type": "string",
+          "required": true,
+          "description": "Unique identifier"
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": true,
+          "description": "What was learned"
+        },
+        {
+          "name": "context",
+          "type": "string",
+          "required": false,
+          "description": "What triggered this learning \u2014 the situation or event"
+        },
+        {
+          "name": "impact",
+          "type": "string",
+          "required": false,
+          "description": "How this changes future approach"
+        },
+        {
+          "name": "captured_at",
+          "type": "datetime",
+          "required": true,
+          "description": "When this learning was captured"
+        }
+      ],
+      "primaryLabel": "description",
+      "identifiers": [
+        "learning_id"
+      ]
+    }
+  ],
+  "relationshipTypes": [
+    {
+      "name": "PARENT_OF",
+      "description": "Plan is the parent of another plan in the cascade. Vision \u2192 Quarter \u2192 Root \u2192 Area \u2192 Project \u2192 Sub-project. The defining edge of the fractal hierarchy.",
+      "sourceEntityType": "Plan",
+      "targetEntityType": "Plan",
+      "cardinality": "one-to-many"
+    },
+    {
+      "name": "CONTAINS_TASK",
+      "description": "Plan contains a task as a planned or in-progress work item (bridges to work domain Task)",
+      "sourceEntityType": "Plan",
+      "targetEntityType": "Task",
+      "cardinality": "one-to-many"
+    },
+    {
+      "name": "FORSOOK",
+      "description": "Plan deliberately chose NOT to do this task \u2014 a 'no' decision with reasoning preserved. The key edge no PM tool captures.",
+      "sourceEntityType": "Plan",
+      "targetEntityType": "Task",
+      "properties": [
+        {
+          "name": "reason",
+          "type": "string",
+          "required": true,
+          "description": "Why this task was forsaken \u2014 the deliberate reasoning"
+        },
+        {
+          "name": "forsaken_at",
+          "type": "datetime",
+          "required": false,
+          "description": "When the decision to forsake was made"
+        }
+      ],
+      "cardinality": "one-to-many"
+    },
+    {
+      "name": "ADVANCES_GOAL",
+      "description": "Plan advances a goal \u2014 traces purpose upward through the cascade (bridges to work domain Goal)",
+      "sourceEntityType": "Plan",
+      "targetEntityType": "Goal",
+      "cardinality": "many-to-many"
+    },
+    {
+      "name": "COVERS_PROJECT",
+      "description": "Plan covers a project \u2014 project-level plans map to work domain Project entities (bridges to work domain Project)",
+      "sourceEntityType": "Plan",
+      "targetEntityType": "Project",
+      "cardinality": "many-to-many"
+    },
+    {
+      "name": "DECIDED_IN",
+      "description": "Decision was made (or is pending) within a plan",
+      "sourceEntityType": "Decision",
+      "targetEntityType": "Plan",
+      "cardinality": "many-to-many"
+    },
+    {
+      "name": "BLOCKS_PLAN",
+      "description": "Blocker is preventing progress on a plan",
+      "sourceEntityType": "Blocker",
+      "targetEntityType": "Plan",
+      "cardinality": "many-to-many"
+    },
+    {
+      "name": "LEARNED_FROM",
+      "description": "Learning was captured from executing a plan",
+      "sourceEntityType": "Learning",
+      "targetEntityType": "Plan",
+      "cardinality": "many-to-many"
+    },
+    {
+      "name": "NEXT_ACTION_IS",
+      "description": "Plan's designated single next action \u2014 the one thing to do right now at this level of the cascade (bridges to work domain Task)",
+      "sourceEntityType": "Plan",
+      "targetEntityType": "Task",
+      "cardinality": "one-to-one"
+    }
+  ],
+  "significance": {
+    "mode": "mixed",
+    "dimensions": [
+      {
+        "name": "staleness",
+        "description": "Time since last_updated \u2014 stale plans drift from reality. 7+ days = at risk. 30+ days = critical.",
+        "weight": 0.3,
+        "direction": "risk",
+        "computation": {
+          "type": "custom",
+          "customFunction": "compute_staleness"
+        }
+      },
+      {
+        "name": "blockedness",
+        "description": "Count of active blockers on this plan \u2014 blocked plans need intervention.",
+        "weight": 0.25,
+        "direction": "risk",
+        "computation": {
+          "type": "count_edges",
+          "edgeType": "BLOCKS_PLAN",
+          "direction": "incoming"
+        }
+      },
+      {
+        "name": "cascade_health",
+        "description": "Ratio of child plans in active/completed status vs total children. All children stalled = unhealthy.",
+        "weight": 0.25,
+        "direction": "opportunity",
+        "computation": {
+          "type": "custom",
+          "customFunction": "compute_cascade_health"
+        }
+      },
+      {
+        "name": "decision_debt",
+        "description": "Count of pending (undecided) decisions. Unresolved ambiguity blocks progress.",
+        "weight": 0.2,
+        "direction": "risk",
+        "computation": {
+          "type": "custom",
+          "customFunction": "compute_decision_debt"
+        }
+      }
+    ]
+  },
+  "metadata": {
+    "author": "Tzvika / Sola",
+    "createdAt": "2026-03-02",
+    "tags": [
+      "planning",
+      "cascade",
+      "fractal",
+      "practice",
+      "forsaken-tasks",
+      "decision-log",
+      "GTD"
+    ]
+  },
+  "constructiveOverrides": [
+    {
+      "element": "anti_pattern",
+      "elementType": "entity",
+      "pattern": "Agents Giving Up on Tool Blocks",
+      "justification": "When WebSearch is blocked by permissions, some agents immediately give up (\"I can't do this without web access\"). Others produce 3000+ word structured analyses from training knowledge. The difference is entirely in the prompt. The instruction \"IMPORTANT: If WebSearch is blocked, DO NOT GIVE UP. Produce structured extraction from training knowledge\" is the difference between a $2 wasted agent and a $2 productive agent.",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-09"
+    },
+    {
+      "element": "decision",
+      "elementType": "entity",
+      "pattern": "CS Agent v2 full engineering workflow in ~3 hours",
+      "justification": "The effort estimation pattern holds again. What looks like \"weeks of architecture work\" is hours when both systems are already understood, GitNexus gives instant production alignment, and Spekit prevents wandering. V1 shippable in hour 1, elite loop made it good in the next two.",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-09"
+    },
+    {
+      "element": "decision",
+      "elementType": "entity",
+      "pattern": "Elite loop MUST include production alignment via GitNexus",
+      "justification": "The elite loop (Direction \u2192 Completeness \u2192 Creative) is incomplete without a 4th step: Production Alignment. After the 3 design runs, query the production codebase via GitNexus to find existing patterns. Classify each design decision as EXACT MATCH / SIMILAR / NO PRECEDENT / CONTRADICTS. This turns the elite loop from \"design in isolation\" to \"design that converges with the team's existing work.\"",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-09"
+    },
+    {
+      "element": "decision",
+      "elementType": "entity",
+      "pattern": "Ethical constraints as design guidance, not gatekeeping",
+      "justification": "The most powerful way to enforce ethical constraints in a platform isn't blocking \u2014 it's redirecting. Show users where to look and suggest a better measure. The system becomes a guide, not a gatekeeper. This applies to any platform with user-defined schemas. **Pattern**: Constraint systems that *suggest alternatives* get adopted. Constraint systems that only block get circumvented.",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-09"
+    },
+    {
+      "element": "decision",
+      "elementType": "entity",
+      "pattern": "Build CT Natively in Python, Not Use CQL",
+      "justification": "CQL (Conexus AI's Categorical Query Language) is the closest existing tool to what Sv2 needs \u2014 functorial data migration with a theorem prover. We downloaded the JAR, wrote a CQL schema translation, and discovered: it's a Java Swing IDE with no headless/CLI mode. The math is identical to what we need but the packaging is wrong. Decision: implement the categorical constructions directly in Python inside `src/categorical/`, native to the pipeline.",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-09"
+    },
+    {
+      "element": "anti_pattern",
+      "elementType": "entity",
+      "pattern": "Agents Giving Up on Tool Blocks",
+      "justification": "When WebSearch is blocked by permissions, some agents immediately give up (\"I can't do this without web access\"). Others produce 3000+ word structured analyses from training knowledge. The difference is entirely in the prompt. The instruction \"IMPORTANT: If WebSearch is blocked, DO NOT GIVE UP. Produce structured extraction from training knowledge\" is the difference between a $2 wasted agent and a $2 productive agent.",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-09"
+    },
+    {
+      "element": "decision",
+      "elementType": "entity",
+      "pattern": "CS Agent v2 full engineering workflow in ~3 hours",
+      "justification": "The effort estimation pattern holds again. What looks like \"weeks of architecture work\" is hours when both systems are already understood, GitNexus gives instant production alignment, and Spekit prevents wandering. V1 shippable in hour 1, elite loop made it good in the next two.",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-09"
+    },
+    {
+      "element": "decision",
+      "elementType": "entity",
+      "pattern": "Elite loop MUST include production alignment via GitNexus",
+      "justification": "The elite loop (Direction \u2192 Completeness \u2192 Creative) is incomplete without a 4th step: Production Alignment. After the 3 design runs, query the production codebase via GitNexus to find existing patterns. Classify each design decision as EXACT MATCH / SIMILAR / NO PRECEDENT / CONTRADICTS. This turns the elite loop from \"design in isolation\" to \"design that converges with the team's existing work.\"",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-09"
+    },
+    {
+      "element": "decision",
+      "elementType": "entity",
+      "pattern": "Ethical constraints as design guidance, not gatekeeping",
+      "justification": "The most powerful way to enforce ethical constraints in a platform isn't blocking \u2014 it's redirecting. Show users where to look and suggest a better measure. The system becomes a guide, not a gatekeeper. This applies to any platform with user-defined schemas. **Pattern**: Constraint systems that *suggest alternatives* get adopted. Constraint systems that only block get circumvented.",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-09"
+    },
+    {
+      "element": "decision",
+      "elementType": "entity",
+      "pattern": "Build CT Natively in Python, Not Use CQL",
+      "justification": "CQL (Conexus AI's Categorical Query Language) is the closest existing tool to what Sv2 needs \u2014 functorial data migration with a theorem prover. We downloaded the JAR, wrote a CQL schema translation, and discovered: it's a Java Swing IDE with no headless/CLI mode. The math is identical to what we need but the packaging is wrong. Decision: implement the categorical constructions directly in Python inside `src/categorical/`, native to the pipeline.",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-09"
+    },
+    {
+      "element": "anti_pattern",
+      "elementType": "entity",
+      "pattern": "Agents Giving Up on Tool Blocks",
+      "justification": "When WebSearch is blocked by permissions, some agents immediately give up (\"I can't do this without web access\"). Others produce 3000+ word structured analyses from training knowledge. The difference is entirely in the prompt. The instruction \"IMPORTANT: If WebSearch is blocked, DO NOT GIVE UP. Produce structured extraction from training knowledge\" is the difference between a $2 wasted agent and a $2 productive agent.",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-20"
+    },
+    {
+      "element": "decision",
+      "elementType": "entity",
+      "pattern": "CS Agent v2 full engineering workflow in ~3 hours",
+      "justification": "The effort estimation pattern holds again. What looks like \"weeks of architecture work\" is hours when both systems are already understood, GitNexus gives instant production alignment, and Spekit prevents wandering. V1 shippable in hour 1, elite loop made it good in the next two.",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-20"
+    },
+    {
+      "element": "decision",
+      "elementType": "entity",
+      "pattern": "Elite loop MUST include production alignment via GitNexus",
+      "justification": "The elite loop (Direction \u2192 Completeness \u2192 Creative) is incomplete without a 4th step: Production Alignment. After the 3 design runs, query the production codebase via GitNexus to find existing patterns. Classify each design decision as EXACT MATCH / SIMILAR / NO PRECEDENT / CONTRADICTS. This turns the elite loop from \"design in isolation\" to \"design that converges with the team's existing work.\"",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-20"
+    },
+    {
+      "element": "decision",
+      "elementType": "entity",
+      "pattern": "Ethical constraints as design guidance, not gatekeeping",
+      "justification": "The most powerful way to enforce ethical constraints in a platform isn't blocking \u2014 it's redirecting. Show users where to look and suggest a better measure. The system becomes a guide, not a gatekeeper. This applies to any platform with user-defined schemas. **Pattern**: Constraint systems that *suggest alternatives* get adopted. Constraint systems that only block get circumvented.",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-20"
+    },
+    {
+      "element": "decision",
+      "elementType": "entity",
+      "pattern": "Build CT Natively in Python, Not Use CQL",
+      "justification": "CQL (Conexus AI's Categorical Query Language) is the closest existing tool to what Sv2 needs \u2014 functorial data migration with a theorem prover. We downloaded the JAR, wrote a CQL schema translation, and discovered: it's a Java Swing IDE with no headless/CLI mode. The math is identical to what we need but the packaging is wrong. Decision: implement the categorical constructions directly in Python inside `src/categorical/`, native to the pipeline.",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-20"
+    },
+    {
+      "element": "convention",
+      "elementType": "entity",
+      "pattern": "Filter noise prefixes from implicit task creation",
+      "justification": "Blocker vertices from planning file ingestion (`plan:blocker:`) and velocity analysis (`vel:blocker:slack-block-`, `vel:blocker:blocked-da-`, `vel:blocker:blocked-revr-`) are not actionable personal tasks. Added to `BLOCKER_NOISE_PREFIXES` in `implicit_tasks.py`. Real blockers must be created manually on the graph.",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-20"
+    }
+  ]
+}

@@ -1,0 +1,1158 @@
+{
+  "id": "personal-intelligence-v2",
+  "name": "Personal Intelligence",
+  "version": "2.0.0",
+  "domain": "personal",
+  "module_type": "core",
+  "description": "The center. Total vision into a life — needs, values, people, patterns, events, goals, practices, creative work. Everything connects through here. The machine attends to what the person cannot hold alone.",
+  "purpose": [
+    "protective",
+    "enabling",
+    "reflective"
+  ],
+  "entityTypes": [
+    {
+      "name": "Need",
+      "description": "A universal human need from the NVC taxonomy, scoped to what's alive right now. Needs never conflict — only strategies do.",
+      "primaryLabel": "name",
+      "identifiers": ["need_id"],
+      "properties": [
+        {
+          "name": "need_id",
+          "type": "string",
+          "required": true,
+          "description": "Unique identifier"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "Need name (Rosenberg vocabulary)"
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "required": true,
+          "description": "connection | physical_wellbeing | autonomy | meaning | honesty | peace | play | celebration | transcendence"
+        },
+        {
+          "name": "sdt_root",
+          "type": "string",
+          "required": true,
+          "description": "SDT classification: autonomy | competence | relatedness"
+        },
+        {
+          "name": "current_satisfaction",
+          "type": "string",
+          "required": false,
+          "description": "high | moderate | low | neglected — present-tense assessment"
+        },
+        {
+          "name": "priority",
+          "type": "string",
+          "required": false,
+          "description": "critical | important | background — how pressing right now"
+        },
+        {
+          "name": "observable_when_unmet",
+          "type": "string",
+          "required": false,
+          "description": "What it looks like when this need isn't met"
+        },
+        {
+          "name": "observable_when_met",
+          "type": "string",
+          "required": false,
+          "description": "What it looks like when this need is met"
+        }
+      ]
+    },
+    {
+      "name": "Value",
+      "description": "A bedrock principle from the philosophy that shapes all decisions and meaning-making. Values are the ground under needs — they don't change with circumstances, they ARE the lens.",
+      "primaryLabel": "name",
+      "identifiers": ["value_id"],
+      "properties": [
+        {
+          "name": "value_id",
+          "type": "string",
+          "required": true,
+          "description": "Unique identifier"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "Value name — e.g., 'Attending', 'Joy as Compass', 'Conditions Not Identity'"
+        },
+        {
+          "name": "source",
+          "type": "string",
+          "required": true,
+          "description": "philosophy | experience | therapy | tradition"
+        },
+        {
+          "name": "expression",
+          "type": "string",
+          "required": false,
+          "description": "How this value manifests in daily life and choices"
+        },
+        {
+          "name": "current_alignment",
+          "type": "string",
+          "required": false,
+          "description": "living_it | aspiring | struggling | violated — how well current life reflects this value"
+        }
+      ]
+    },
+    {
+      "name": "LifeArea",
+      "description": "An ongoing domain of life. Always alive, never done. Maps to areas/ in the work system.",
+      "primaryLabel": "name",
+      "identifiers": ["area_id"],
+      "properties": [
+        {
+          "name": "area_id",
+          "type": "string",
+          "required": true,
+          "description": "Directory name (health, family, work, financial, own, system)"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "Display name"
+        },
+        {
+          "name": "current_attention",
+          "type": "string",
+          "required": false,
+          "description": "high | moderate | low — how much energy is going here now"
+        },
+        {
+          "name": "satisfaction",
+          "type": "string",
+          "required": false,
+          "description": "thriving | stable | struggling | neglected"
+        }
+      ]
+    },
+    {
+      "name": "Person",
+      "description": "A key person in life. Not a contact entry — a living relationship with dynamic state, depth, and impact on the need landscape.",
+      "primaryLabel": "name",
+      "identifiers": ["person_id"],
+      "properties": [
+        {
+          "name": "person_id",
+          "type": "string",
+          "required": true,
+          "description": "Unique identifier"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "Display name"
+        },
+        {
+          "name": "relationship",
+          "type": "string",
+          "required": true,
+          "description": "spouse | child | parent | sibling | colleague | manager | coach | friend | family | mentor"
+        },
+        {
+          "name": "relationship_depth",
+          "type": "string",
+          "required": false,
+          "description": "core | significant | meaningful | context — how central this person is"
+        },
+        {
+          "name": "current_dynamic",
+          "type": "string",
+          "required": false,
+          "description": "What's alive in this relationship right now"
+        },
+        {
+          "name": "needs_attention",
+          "type": "boolean",
+          "required": false,
+          "description": "Does this relationship need active attention right now?"
+        }
+      ]
+    },
+    {
+      "name": "Strategy",
+      "description": "A current action, habit, commitment, or arrangement that attempts to meet one or more needs. Strategies are the HOW. They can conflict.",
+      "primaryLabel": "name",
+      "identifiers": ["strategy_id"],
+      "properties": [
+        {
+          "name": "strategy_id",
+          "type": "string",
+          "required": true,
+          "description": "Unique identifier"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "What the strategy is"
+        },
+        {
+          "name": "strategy_type",
+          "type": "string",
+          "required": true,
+          "description": "habit | project | commitment | arrangement | practice"
+        },
+        {
+          "name": "satisfier_mode",
+          "type": "string",
+          "required": false,
+          "description": "Max-Neef: being | having | doing | interacting"
+        },
+        {
+          "name": "satisfier_quality",
+          "type": "string",
+          "required": false,
+          "description": "synergistic | singular | pseudo | inhibiting"
+        }
+      ]
+    },
+    {
+      "name": "Practice",
+      "description": "A recurring routine that sustains wellbeing. Practices have frequency, adherence, and barriers. They are the infrastructure of a good life — the things that, when skipped, everything else starts to wobble.",
+      "primaryLabel": "name",
+      "identifiers": ["practice_id"],
+      "properties": [
+        {
+          "name": "practice_id",
+          "type": "string",
+          "required": true,
+          "description": "Unique identifier"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "Practice name — e.g., 'Concerta 54mg daily', 'Yoga', 'GTD inbox processing'"
+        },
+        {
+          "name": "practice_type",
+          "type": "string",
+          "required": true,
+          "description": "medication | exercise | routine | hygiene | maintenance | ritual | creative"
+        },
+        {
+          "name": "frequency",
+          "type": "string",
+          "required": true,
+          "description": "daily | 2x_week | weekly | monthly | as_needed"
+        },
+        {
+          "name": "adherence",
+          "type": "string",
+          "required": false,
+          "description": "consistent | irregular | neglected | new"
+        },
+        {
+          "name": "importance",
+          "type": "string",
+          "required": false,
+          "description": "non_negotiable | important | aspirational"
+        },
+        {
+          "name": "barrier",
+          "type": "string",
+          "required": false,
+          "description": "What prevents adherence when it drops"
+        }
+      ]
+    },
+    {
+      "name": "Project",
+      "description": "A bounded thing with a beginning and end. Lives inside an area.",
+      "primaryLabel": "name",
+      "identifiers": ["project_id"],
+      "properties": [
+        {
+          "name": "project_id",
+          "type": "string",
+          "required": true,
+          "description": "Directory name"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "Display name"
+        },
+        {
+          "name": "area",
+          "type": "string",
+          "required": false,
+          "description": "Parent area"
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "required": true,
+          "description": "active | blocked | on_hold | completed | archived"
+        },
+        {
+          "name": "energy_investment",
+          "type": "string",
+          "required": false,
+          "description": "heavy | moderate | light | dormant — how much time/energy it takes"
+        }
+      ]
+    },
+    {
+      "name": "Goal",
+      "description": "A desired future state with a timeline. Goals serve needs — they are the bridge between 'what matters' and 'what I'm working toward'. When a goal doesn't trace back to a need, question it.",
+      "primaryLabel": "name",
+      "identifiers": ["goal_id"],
+      "properties": [
+        {
+          "name": "goal_id",
+          "type": "string",
+          "required": true,
+          "description": "Unique identifier"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "Goal statement — e.g., '4-day work week by Tishrei 2027'"
+        },
+        {
+          "name": "timeframe",
+          "type": "string",
+          "required": false,
+          "description": "this_quarter | this_year | 2027 | 5_year | ongoing"
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "required": true,
+          "description": "active | achieved | abandoned | deferred"
+        },
+        {
+          "name": "progress",
+          "type": "string",
+          "required": false,
+          "description": "not_started | early | midway | near | achieved"
+        },
+        {
+          "name": "measurable",
+          "type": "string",
+          "required": false,
+          "description": "What 'done' looks like — the observable indicator"
+        },
+        {
+          "name": "deadline",
+          "type": "string",
+          "required": false,
+          "description": "Specific date if any (ISO format)"
+        }
+      ]
+    },
+    {
+      "name": "Event",
+      "description": "A life occurrence with lasting impact. Can be discrete (ADHD diagnosis) or ongoing (war, Moran's treatment). Events are the temporal backbone — they reshape the need landscape, activate patterns, and produce insights. If end_date is null, it's still happening.",
+      "primaryLabel": "name",
+      "identifiers": ["event_id"],
+      "properties": [
+        {
+          "name": "event_id",
+          "type": "string",
+          "required": true,
+          "description": "Unique identifier"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "Event name — e.g., 'ADHD Diagnosis', 'Amsterdam Bike Trip', 'Israel-Gaza War'"
+        },
+        {
+          "name": "event_type",
+          "type": "string",
+          "required": true,
+          "description": "milestone | crisis | adventure | transition | loss | achievement | external | relationship | creative"
+        },
+        {
+          "name": "start_date",
+          "type": "string",
+          "required": false,
+          "description": "When it started (ISO or approximate — '2020', '2023-10')"
+        },
+        {
+          "name": "end_date",
+          "type": "string",
+          "required": false,
+          "description": "When it ended (null = ongoing)"
+        },
+        {
+          "name": "impact",
+          "type": "string",
+          "required": false,
+          "description": "transformative | significant | moderate"
+        },
+        {
+          "name": "meaning",
+          "type": "string",
+          "required": false,
+          "description": "What this event means in the arc of life"
+        }
+      ]
+    },
+    {
+      "name": "Pattern",
+      "description": "A recurring behavioral, emotional, or relational pattern. Patterns have origins (conditions that produced them), triggers (what activates them), and transformation arcs (insights that change them). Patterns are not good or bad — they are states produced by conditions.",
+      "primaryLabel": "name",
+      "identifiers": ["pattern_id"],
+      "properties": [
+        {
+          "name": "pattern_id",
+          "type": "string",
+          "required": true,
+          "description": "Unique identifier"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "Pattern name — e.g., 'Everything Is On Me', 'Authority Rebellion', 'Type 9 Merging'"
+        },
+        {
+          "name": "pattern_type",
+          "type": "string",
+          "required": true,
+          "description": "behavioral | emotional | relational | cognitive"
+        },
+        {
+          "name": "valence",
+          "type": "string",
+          "required": false,
+          "description": "protective | limiting | mixed | growth — what function this pattern serves"
+        },
+        {
+          "name": "origin",
+          "type": "string",
+          "required": false,
+          "description": "Conditions that produced it — e.g., 'childhood emotional neglect', 'decades of undiagnosed ADHD'"
+        },
+        {
+          "name": "current_status",
+          "type": "string",
+          "required": false,
+          "description": "active | transforming | resolved | dormant"
+        },
+        {
+          "name": "trigger_conditions",
+          "type": "string",
+          "required": false,
+          "description": "What activates this pattern"
+        }
+      ]
+    },
+    {
+      "name": "Insight",
+      "description": "A realization that changed understanding or approach. Insights emerge from events and transform patterns. They are the growth mechanism — the moment when conditions shift enough that a new understanding becomes possible.",
+      "primaryLabel": "name",
+      "identifiers": ["insight_id"],
+      "properties": [
+        {
+          "name": "insight_id",
+          "type": "string",
+          "required": true,
+          "description": "Unique identifier"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "Insight statement — e.g., 'ADHD Is Neurological, Not Moral'"
+        },
+        {
+          "name": "insight_type",
+          "type": "string",
+          "required": true,
+          "description": "reframe | discovery | integration | principle"
+        },
+        {
+          "name": "source",
+          "type": "string",
+          "required": false,
+          "description": "therapy | experience | coaching | reflection | learning | creative"
+        },
+        {
+          "name": "date_emerged",
+          "type": "string",
+          "required": false,
+          "description": "When this insight crystallized (ISO or approximate)"
+        },
+        {
+          "name": "still_active",
+          "type": "boolean",
+          "required": false,
+          "description": "Is this insight still actively shaping behavior and decisions?"
+        }
+      ]
+    },
+    {
+      "name": "CreativeWork",
+      "description": "Art created or consumed, writing, ideas, creative projects. Creative work is how the inner life becomes visible — through making and through encountering what others made. It serves needs (meaning, play, expression, transcendence) and emerges from events and insights.",
+      "primaryLabel": "name",
+      "identifiers": ["work_id"],
+      "properties": [
+        {
+          "name": "work_id",
+          "type": "string",
+          "required": true,
+          "description": "Unique identifier"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "Name of the work — 'Sports Writing at Nana', 'OWN App Concept', 'Book on Masculinity'"
+        },
+        {
+          "name": "work_type",
+          "type": "string",
+          "required": true,
+          "description": "creation | consumption | idea | practice"
+        },
+        {
+          "name": "medium",
+          "type": "string",
+          "required": true,
+          "description": "writing | film | software | music | visual | performance | mixed"
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "required": false,
+          "description": "active | completed | abandoned | idea | ongoing"
+        },
+        {
+          "name": "period",
+          "type": "string",
+          "required": false,
+          "description": "When this was created/consumed — approximate period"
+        },
+        {
+          "name": "significance",
+          "type": "string",
+          "required": false,
+          "description": "What this work means — why it matters in the life arc"
+        }
+      ]
+    },
+    {
+      "name": "Place",
+      "description": "A location with personal meaning. Not just coordinates — places carry emotional weight, memories, and connection to life events. Home, childhood neighborhood, the office, Amsterdam.",
+      "primaryLabel": "name",
+      "identifiers": ["place_id"],
+      "properties": [
+        {
+          "name": "place_id",
+          "type": "string",
+          "required": true,
+          "description": "Unique identifier"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "Place name — 'Holon', 'Home', 'Amsterdam', 'Sola Office Yavne'"
+        },
+        {
+          "name": "place_type",
+          "type": "string",
+          "required": true,
+          "description": "home | childhood | workplace | travel | family | spiritual"
+        },
+        {
+          "name": "meaning",
+          "type": "string",
+          "required": false,
+          "description": "What this place represents — emotional/symbolic weight"
+        },
+        {
+          "name": "current_relationship",
+          "type": "string",
+          "required": false,
+          "description": "active | nostalgic | aspirational | complicated"
+        }
+      ]
+    }
+  ],
+  "relationshipTypes": [
+    {
+      "name": "SATISFIES",
+      "description": "This strategy attempts to meet this need.",
+      "sourceEntityType": "Strategy",
+      "targetEntityType": "Need",
+      "cardinality": "many-to-many",
+      "properties": [
+        {
+          "name": "effectiveness",
+          "type": "string",
+          "required": false,
+          "description": "strong | moderate | weak | pseudo"
+        }
+      ]
+    },
+    {
+      "name": "BLOCKS",
+      "description": "This strategy prevents or inhibits this need from being met.",
+      "sourceEntityType": "Strategy",
+      "targetEntityType": "Need",
+      "cardinality": "many-to-many",
+      "properties": [
+        {
+          "name": "mechanism",
+          "type": "string",
+          "required": false,
+          "description": "How it blocks: time_competition | energy_drain | direct_conflict | neglect"
+        }
+      ]
+    },
+    {
+      "name": "SUSTAINS",
+      "description": "This practice keeps this need met through regular repetition. When the practice slips, the need starts to wobble.",
+      "sourceEntityType": "Practice",
+      "targetEntityType": "Need",
+      "cardinality": "many-to-many",
+      "properties": [
+        {
+          "name": "effectiveness",
+          "type": "string",
+          "required": false,
+          "description": "strong | moderate | weak"
+        },
+        {
+          "name": "when_skipped",
+          "type": "string",
+          "required": false,
+          "description": "What happens when this practice is missed — the observable cost"
+        }
+      ]
+    },
+    {
+      "name": "ENABLES",
+      "description": "Meeting this need enables meeting the target need. Causal dependency, not hierarchy.",
+      "sourceEntityType": "Need",
+      "targetEntityType": "Need",
+      "cardinality": "many-to-many",
+      "properties": [
+        {
+          "name": "dependency_strength",
+          "type": "string",
+          "required": false,
+          "description": "hard_prerequisite | strong_enabler | weak_enabler"
+        }
+      ]
+    },
+    {
+      "name": "GROUNDS",
+      "description": "This value is the bedrock under this need — it's WHY this need matters beyond biology.",
+      "sourceEntityType": "Value",
+      "targetEntityType": "Need",
+      "cardinality": "many-to-many"
+    },
+    {
+      "name": "SERVES",
+      "description": "Achieving this goal would satisfy this need.",
+      "sourceEntityType": "Goal",
+      "targetEntityType": "Need",
+      "cardinality": "many-to-many"
+    },
+    {
+      "name": "PATTERN_BLOCKS",
+      "description": "This pattern prevents this need from being met.",
+      "sourceEntityType": "Pattern",
+      "targetEntityType": "Need",
+      "cardinality": "many-to-many",
+      "properties": [
+        {
+          "name": "mechanism",
+          "type": "string",
+          "required": false,
+          "description": "How the pattern blocks the need"
+        }
+      ]
+    },
+    {
+      "name": "PATTERN_SERVES",
+      "description": "This pattern, despite its costs, serves this need. The hidden protective function — merging serves connection, silence serves peace.",
+      "sourceEntityType": "Pattern",
+      "targetEntityType": "Need",
+      "cardinality": "many-to-many",
+      "properties": [
+        {
+          "name": "hidden_cost",
+          "type": "string",
+          "required": false,
+          "description": "What this protective function costs elsewhere"
+        }
+      ]
+    },
+    {
+      "name": "FULFILLS",
+      "description": "This person helps meet this need — through presence, action, or relationship.",
+      "sourceEntityType": "Person",
+      "targetEntityType": "Need",
+      "cardinality": "many-to-many"
+    },
+    {
+      "name": "TRIGGERS",
+      "description": "Interactions with this person activate this pattern.",
+      "sourceEntityType": "Person",
+      "targetEntityType": "Pattern",
+      "cardinality": "many-to-many"
+    },
+    {
+      "name": "INVOLVED_IN",
+      "description": "This person was/is part of this event.",
+      "sourceEntityType": "Person",
+      "targetEntityType": "Event",
+      "cardinality": "many-to-many",
+      "properties": [
+        {
+          "name": "role",
+          "type": "string",
+          "required": false,
+          "description": "What role they played — catalyst | partner | witness | support | source"
+        }
+      ]
+    },
+    {
+      "name": "BELONGS_TO",
+      "description": "Project lives inside this life area.",
+      "sourceEntityType": "Project",
+      "targetEntityType": "LifeArea",
+      "cardinality": "many-to-one"
+    },
+    {
+      "name": "IMPLEMENTS",
+      "description": "Project is a vehicle for this strategy.",
+      "sourceEntityType": "Project",
+      "targetEntityType": "Strategy",
+      "cardinality": "many-to-many"
+    },
+    {
+      "name": "TOWARD",
+      "description": "This project moves toward this goal.",
+      "sourceEntityType": "Project",
+      "targetEntityType": "Goal",
+      "cardinality": "many-to-many"
+    },
+    {
+      "name": "SERVES_AREA",
+      "description": "Strategy primarily operates within this life area.",
+      "sourceEntityType": "Strategy",
+      "targetEntityType": "LifeArea",
+      "cardinality": "many-to-many"
+    },
+    {
+      "name": "COMPETES_WITH",
+      "description": "These strategies compete for the same time, energy, or attention. This is where apparent need-conflicts actually live.",
+      "sourceEntityType": "Strategy",
+      "targetEntityType": "Strategy",
+      "cardinality": "many-to-many",
+      "properties": [
+        {
+          "name": "resource",
+          "type": "string",
+          "required": false,
+          "description": "time | energy | attention | money"
+        },
+        {
+          "name": "tension_description",
+          "type": "string",
+          "required": false,
+          "description": "What the tension feels like — the lived experience of this competition"
+        }
+      ]
+    },
+    {
+      "name": "PRACTICE_SERVES_AREA",
+      "description": "This practice sustains life within this area.",
+      "sourceEntityType": "Practice",
+      "targetEntityType": "LifeArea",
+      "cardinality": "many-to-many"
+    },
+    {
+      "name": "REVEALED",
+      "description": "This event produced this insight — the conditions shifted enough for a new understanding.",
+      "sourceEntityType": "Event",
+      "targetEntityType": "Insight",
+      "cardinality": "one-to-many"
+    },
+    {
+      "name": "ACTIVATED",
+      "description": "This event triggered or strengthened this pattern.",
+      "sourceEntityType": "Event",
+      "targetEntityType": "Pattern",
+      "cardinality": "many-to-many"
+    },
+    {
+      "name": "SHIFTED",
+      "description": "This event changed how this need is met or experienced.",
+      "sourceEntityType": "Event",
+      "targetEntityType": "Need",
+      "cardinality": "many-to-many",
+      "properties": [
+        {
+          "name": "direction",
+          "type": "string",
+          "required": false,
+          "description": "increased | decreased | reframed | surfaced"
+        }
+      ]
+    },
+    {
+      "name": "OCCURRED_IN",
+      "description": "This event belongs to this life area.",
+      "sourceEntityType": "Event",
+      "targetEntityType": "LifeArea",
+      "cardinality": "many-to-many"
+    },
+    {
+      "name": "TRANSFORMS",
+      "description": "This insight changed or is changing this pattern. The growth mechanism.",
+      "sourceEntityType": "Insight",
+      "targetEntityType": "Pattern",
+      "cardinality": "many-to-many"
+    },
+    {
+      "name": "AFFIRMS",
+      "description": "This insight validates or strengthens this value.",
+      "sourceEntityType": "Insight",
+      "targetEntityType": "Value",
+      "cardinality": "many-to-many"
+    },
+    {
+      "name": "GUIDES",
+      "description": "This value shapes this strategy choice.",
+      "sourceEntityType": "Value",
+      "targetEntityType": "Strategy",
+      "cardinality": "many-to-many"
+    },
+    {
+      "name": "GOAL_BELONGS_TO",
+      "description": "This goal lives in this life area.",
+      "sourceEntityType": "Goal",
+      "targetEntityType": "LifeArea",
+      "cardinality": "many-to-one"
+    },
+    {
+      "name": "EXPRESSES",
+      "description": "This creative work expresses or serves this need.",
+      "sourceEntityType": "CreativeWork",
+      "targetEntityType": "Need",
+      "cardinality": "many-to-many"
+    },
+    {
+      "name": "CREATED_IN",
+      "description": "This creative work was created during or inspired by this event or period.",
+      "sourceEntityType": "CreativeWork",
+      "targetEntityType": "Event",
+      "cardinality": "many-to-many"
+    },
+    {
+      "name": "EMERGED_FROM",
+      "description": "This creative work emerged from this insight.",
+      "sourceEntityType": "CreativeWork",
+      "targetEntityType": "Insight",
+      "cardinality": "many-to-many"
+    },
+    {
+      "name": "LOCATED_IN",
+      "description": "This event took place at this location.",
+      "sourceEntityType": "Event",
+      "targetEntityType": "Place",
+      "cardinality": "many-to-many"
+    },
+    {
+      "name": "LIVES_IN",
+      "description": "This person lives or works at this place.",
+      "sourceEntityType": "Person",
+      "targetEntityType": "Place",
+      "cardinality": "many-to-many"
+    },
+    {
+      "name": "ANCHORED_IN",
+      "description": "This life area is anchored to this place — family at home, work at office.",
+      "sourceEntityType": "LifeArea",
+      "targetEntityType": "Place",
+      "cardinality": "many-to-many"
+    }
+  ],
+  "significance": {
+    "mode": "mixed",
+    "dimensions": [
+      {
+        "name": "satisfaction_level",
+        "description": "How well is this need currently met? Low = needs attention.",
+        "weight": 0.2,
+        "direction": "risk",
+        "applies_to": "Need",
+        "computation": {
+          "type": "custom",
+          "customFunction": "compute_satisfaction_level"
+        }
+      },
+      {
+        "name": "neglect_risk",
+        "description": "How many strategies actively serve this need vs. how many block it?",
+        "weight": 0.15,
+        "direction": "risk",
+        "applies_to": "Need",
+        "computation": {
+          "type": "custom",
+          "customFunction": "compute_neglect_risk"
+        }
+      },
+      {
+        "name": "leverage",
+        "description": "Satisfying this need enables how many other needs? High ENABLES out-degree = high leverage.",
+        "weight": 0.15,
+        "direction": "opportunity",
+        "applies_to": "Need",
+        "computation": {
+          "type": "custom",
+          "customFunction": "compute_leverage"
+        }
+      },
+      {
+        "name": "conflict_density",
+        "description": "How many strategy conflicts involve this need?",
+        "weight": 0.1,
+        "direction": "risk",
+        "applies_to": "Need",
+        "computation": {
+          "type": "custom",
+          "customFunction": "compute_conflict_density"
+        }
+      },
+      {
+        "name": "attention_needed",
+        "description": "Does this person need connection? Based on relationship_depth vs. recency of meaningful contact.",
+        "weight": 0.1,
+        "direction": "risk",
+        "applies_to": "Person",
+        "computation": {
+          "type": "custom",
+          "customFunction": "compute_attention_needed"
+        }
+      },
+      {
+        "name": "transformation_progress",
+        "description": "How many insights are working on this pattern? Is it still active? High = pattern is being attended to.",
+        "weight": 0.1,
+        "direction": "opportunity",
+        "applies_to": "Pattern",
+        "computation": {
+          "type": "custom",
+          "customFunction": "compute_transformation_progress"
+        }
+      },
+      {
+        "name": "adherence_risk",
+        "description": "Importance × inverse of adherence. High = a non-negotiable practice that's slipping.",
+        "weight": 0.1,
+        "direction": "risk",
+        "applies_to": "Practice",
+        "computation": {
+          "type": "custom",
+          "customFunction": "compute_adherence_risk"
+        }
+      },
+      {
+        "name": "meaning_density",
+        "description": "How many insights, patterns, and need-shifts emanate from this event? High = a life-defining moment.",
+        "weight": 0.1,
+        "direction": "opportunity",
+        "applies_to": "Event",
+        "computation": {
+          "type": "custom",
+          "customFunction": "compute_meaning_density"
+        }
+      }
+    ]
+  },
+  "resolutionRules": {
+    "Need": {
+      "identifiers": ["need_id"],
+      "matchStrategies": [
+        {"type": "exact", "field": "need_id"}
+      ]
+    },
+    "Value": {
+      "identifiers": ["value_id"],
+      "matchStrategies": [
+        {"type": "exact", "field": "value_id"}
+      ]
+    },
+    "LifeArea": {
+      "identifiers": ["area_id"],
+      "matchStrategies": [
+        {"type": "exact", "field": "area_id"}
+      ]
+    },
+    "Person": {
+      "identifiers": ["person_id"],
+      "matchStrategies": [
+        {"type": "exact", "field": "person_id"},
+        {"type": "fuzzy", "field": "name", "threshold": 0.8}
+      ]
+    },
+    "Project": {
+      "identifiers": ["project_id"],
+      "matchStrategies": [
+        {"type": "exact", "field": "project_id"}
+      ]
+    },
+    "Event": {
+      "identifiers": ["event_id"],
+      "matchStrategies": [
+        {"type": "exact", "field": "event_id"}
+      ]
+    },
+    "Pattern": {
+      "identifiers": ["pattern_id"],
+      "matchStrategies": [
+        {"type": "exact", "field": "pattern_id"}
+      ]
+    },
+    "CreativeWork": {
+      "identifiers": ["work_id"],
+      "matchStrategies": [
+        {"type": "exact", "field": "work_id"}
+      ]
+    },
+    "Place": {
+      "identifiers": ["place_id"],
+      "matchStrategies": [
+        {"type": "exact", "field": "place_id"}
+      ]
+    }
+  },
+  "metadata": {
+    "author": "Tzvika + Sv2 — the machine attends to what the person cannot hold alone",
+    "createdAt": "2026-03-12",
+    "updatedAt": "2026-03-12",
+    "tags": [
+      "personal",
+      "life-intelligence",
+      "needs",
+      "nvc",
+      "values",
+      "patterns",
+      "events",
+      "creative",
+      "growth",
+      "center"
+    ]
+  },
+  "composesWith": [
+    {
+      "domain": "nvc",
+      "sharedTypes": ["Need", "Strategy"],
+      "description": "NVC provides the theoretical framework for needs and strategies. Personal applies it to lived experience."
+    },
+    {
+      "domain": "therapy-growth",
+      "sharedTypes": ["Pattern", "Insight", "Need", "Person"],
+      "description": "Therapy-growth captures the clinical/coaching layer. Personal captures the lived integration."
+    },
+    {
+      "domain": "travel-adventure",
+      "sharedTypes": ["Event", "Place", "Person"],
+      "description": "Trips are events. Cities are places. Travel companions are people."
+    },
+    {
+      "domain": "planning",
+      "sharedTypes": ["Project", "Goal"],
+      "description": "Planning provides the cascade hierarchy. Personal provides the 'why' behind every plan."
+    },
+    {
+      "domain": "work",
+      "sharedTypes": ["Person", "Project", "Goal"],
+      "description": "Work provides the operational backbone. Personal provides the life context work exists within."
+    },
+    {
+      "domain": "system",
+      "sharedTypes": ["LifeArea", "Project"],
+      "description": "System tracks governance. Personal tracks meaning."
+    },
+    {
+      "domain": "collaboration",
+      "sharedTypes": ["Person", "Project"],
+      "description": "Collaboration tracks sessions and topics. Personal tracks why those people and projects matter."
+    },
+    {
+      "domain": "capabilities",
+      "sharedTypes": ["Practice"],
+      "description": "Capabilities tracks tool practices. Personal tracks life-sustaining practices."
+    },
+    {
+      "domain": "dev-practice",
+      "sharedTypes": ["Pattern", "Insight"],
+      "description": "Dev-practice captures code patterns. Personal captures life patterns. Same mechanism, different domain."
+    },
+    {
+      "domain": "sola-engineering",
+      "sharedTypes": ["Constraint"],
+      "description": "Engineering constraints map to patterns that block goals."
+    },
+    {
+      "domain": "sola-culture",
+      "sharedTypes": ["Person"],
+      "description": "Culture tracks organizational dynamics. Personal tracks how those dynamics land."
+    }
+  ],
+  "constructiveOverrides": [
+    {
+      "element": "design_principle",
+      "elementType": "ontology",
+      "pattern": "The Center, Not a Lens",
+      "justification": "v1 was a needs-focused lens (5 types, 8 relationships). v2 is the center of the graph — 14 entity types, 31 relationships, composition with 11 domains. Not because bigger is better, but because a person IS the center. Every domain is a view of this person's life. The personal ontology is the only one where everything converges."
+    },
+    {
+      "element": "design_principle",
+      "elementType": "ontology",
+      "pattern": "States, Not Identities",
+      "justification": "Following the philosophy: people are states, not identities. Every entity has temporal/state properties (current_satisfaction, current_status, adherence, progress). Nothing is fixed. The ontology captures what IS, not what something IS permanently."
+    },
+    {
+      "element": "design_principle",
+      "elementType": "ontology",
+      "pattern": "Attending, Not Fixing",
+      "justification": "Significance dimensions are about attention, not correction. 'neglect_risk' doesn't mean 'fix this' — it means 'attend to this'. 'adherence_risk' doesn't mean 'force compliance' — it means 'notice what's slipping'. The ontology surfaces what deserves attention."
+    },
+    {
+      "element": "design_principle",
+      "elementType": "ontology",
+      "pattern": "Patterns Serve Before They Limit",
+      "justification": "PATTERN_SERVES exists alongside PATTERN_BLOCKS. Every pattern emerged to serve a need. Type 9 merging serves connection. Authority rebellion serves autonomy. The ontology captures both the cost and the original protective function."
+    },
+    {
+      "element": "design_principle",
+      "elementType": "ontology",
+      "pattern": "Creative Life as First-Class",
+      "justification": "CreativeWork is not a subcategory of Project. Art creation and art consumption are fundamental human activities — they express needs, emerge from events, and produce insights. A person without a creative dimension is an incomplete ontology."
+    },
+    {
+      "element": "design_principle",
+      "elementType": "ontology",
+      "pattern": "Place as Meaning-Carrier",
+      "justification": "Place is not geography. Home is security. Holon is origin. Amsterdam is possibility. The office is professional identity. Places anchor life areas and locate events. Without Place, the ontology is spatially homeless."
+    }
+  ]
+}

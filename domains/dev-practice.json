@@ -1,0 +1,614 @@
+{
+  "id": "dev-practice-v1",
+  "name": "Developer Practice",
+  "version": "1.0.24",
+  "type": "practice",
+  "domain": "dev-practice",
+  "description": "Engineering craft knowledge that compounds over time \u2014 patterns discovered, conventions established, decisions made, root causes understood. Each coding session feeds this ontology. Future sessions query it before planning. The system gets smarter the more you use it.",
+  "purpose": "enabling",
+  "composesWith": [
+    "code",
+    "rnd",
+    "Capabilities, Agents, Workflows & Practices",
+    "Work Intelligence",
+    "R&D Management",
+    "DevOps Engineering Effectiveness",
+    "IT Operations",
+    "Cascading Plans",
+    "Personal Needs Intelligence",
+    "HR Workforce Intelligence",
+    "Sola Engineering Intelligence",
+    "Sola Organizational Intelligence"
+  ],
+  "entityTypes": [
+    {
+      "name": "Pattern",
+      "description": "A reusable approach discovered in a codebase \u2014 how something is done, not what it is. Patterns are positive: they worked. They connect to the code where they were found and the decisions that chose them.",
+      "properties": [
+        {
+          "name": "pattern_id",
+          "type": "string",
+          "required": true,
+          "description": "Unique identifier"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "Short name (e.g., 'DI via providers', 'Event streaming via Redis pub/sub')"
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": true,
+          "description": "What the pattern does and when to use it"
+        },
+        {
+          "name": "codebase_area",
+          "type": "string",
+          "required": false,
+          "description": "Where in the codebase this was found (e.g., 'stacks/chat/src/agents/')"
+        },
+        {
+          "name": "example",
+          "type": "string",
+          "required": false,
+          "description": "Concrete example \u2014 file path, function name, or code snippet"
+        },
+        {
+          "name": "discovered_at",
+          "type": "datetime",
+          "required": true,
+          "description": "When this pattern was first identified"
+        },
+        {
+          "name": "occurrences",
+          "type": "number",
+          "required": false,
+          "description": "How many times this pattern has been encountered"
+        },
+        {
+          "name": "confidence",
+          "type": "string",
+          "required": false,
+          "description": "How established: emerging, confirmed, canonical"
+        }
+      ],
+      "primaryLabel": "name",
+      "identifiers": [
+        "pattern_id"
+      ]
+    },
+    {
+      "name": "Convention",
+      "description": "A production standard \u2014 how things SHOULD be done here. Stronger than a pattern: this is agreed-upon or enforced. Breaking it causes friction or bugs.",
+      "properties": [
+        {
+          "name": "convention_id",
+          "type": "string",
+          "required": true,
+          "description": "Unique identifier"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "Short name (e.g., 'All tools extend BaseTool', 'Snake case for Python modules')"
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": true,
+          "description": "What to do and why it matters"
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "Where this applies: repo-wide, service-specific, language-specific"
+        },
+        {
+          "name": "enforcement",
+          "type": "string",
+          "required": false,
+          "description": "How enforced: linter, review, implicit, documented"
+        },
+        {
+          "name": "violation_cost",
+          "type": "string",
+          "required": false,
+          "description": "What happens if you break it: build fails, review rejection, subtle bugs, tech debt"
+        },
+        {
+          "name": "discovered_at",
+          "type": "datetime",
+          "required": true,
+          "description": "When first identified"
+        }
+      ],
+      "primaryLabel": "name",
+      "identifiers": [
+        "convention_id"
+      ]
+    },
+    {
+      "name": "Decision",
+      "description": "An architectural or design choice with rationale. Decisions have context (why), alternatives (what else), and consequences (what followed). They age \u2014 conditions change, decisions may need revisiting.",
+      "properties": [
+        {
+          "name": "decision_id",
+          "type": "string",
+          "required": true,
+          "description": "Unique identifier"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "Short description of what was decided"
+        },
+        {
+          "name": "context",
+          "type": "string",
+          "required": true,
+          "description": "Why this decision was needed \u2014 the situation"
+        },
+        {
+          "name": "choice",
+          "type": "string",
+          "required": true,
+          "description": "What was chosen"
+        },
+        {
+          "name": "alternatives",
+          "type": "string",
+          "required": false,
+          "description": "What else was considered and why not"
+        },
+        {
+          "name": "consequences",
+          "type": "string",
+          "required": false,
+          "description": "What followed \u2014 good and bad"
+        },
+        {
+          "name": "decided_at",
+          "type": "datetime",
+          "required": true,
+          "description": "When decided"
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "required": false,
+          "description": "active, superseded, revisit"
+        }
+      ],
+      "primaryLabel": "name",
+      "identifiers": [
+        "decision_id"
+      ]
+    },
+    {
+      "name": "RootCause",
+      "description": "Why something broke. Not the symptom, not the fix \u2014 the underlying cause. Root causes connect to the patterns that prevent them and the conventions they violate.",
+      "properties": [
+        {
+          "name": "root_cause_id",
+          "type": "string",
+          "required": true,
+          "description": "Unique identifier"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "Short description (e.g., 'Missing null check on workspace_id')"
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "required": true,
+          "description": "Category: logic_error, missing_validation, race_condition, config_mismatch, type_error, integration_gap, assumption_violated"
+        },
+        {
+          "name": "symptom",
+          "type": "string",
+          "required": true,
+          "description": "What it looked like \u2014 the error or unexpected behavior"
+        },
+        {
+          "name": "fix",
+          "type": "string",
+          "required": true,
+          "description": "What fixed it"
+        },
+        {
+          "name": "prevention",
+          "type": "string",
+          "required": false,
+          "description": "How to prevent this class of bug in the future"
+        },
+        {
+          "name": "discovered_at",
+          "type": "datetime",
+          "required": true,
+          "description": "When discovered"
+        },
+        {
+          "name": "recurrence_count",
+          "type": "number",
+          "required": false,
+          "description": "How many times this root cause has been hit"
+        }
+      ],
+      "primaryLabel": "name",
+      "identifiers": [
+        "root_cause_id"
+      ]
+    },
+    {
+      "name": "AntiPattern",
+      "description": "What NOT to do \u2014 an approach that looks right but causes problems. The inverse of Pattern. Anti-patterns link to the root causes they create and the patterns that replace them.",
+      "properties": [
+        {
+          "name": "anti_pattern_id",
+          "type": "string",
+          "required": true,
+          "description": "Unique identifier"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "Short name (e.g., 'Instantiate LLM client per-request')"
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": true,
+          "description": "What it is and why it's tempting"
+        },
+        {
+          "name": "why_bad",
+          "type": "string",
+          "required": true,
+          "description": "What goes wrong"
+        },
+        {
+          "name": "use_instead",
+          "type": "string",
+          "required": false,
+          "description": "What to do instead (references a Pattern)"
+        },
+        {
+          "name": "discovered_at",
+          "type": "datetime",
+          "required": true,
+          "description": "When identified"
+        }
+      ],
+      "primaryLabel": "name",
+      "identifiers": [
+        "anti_pattern_id"
+      ]
+    }
+  ],
+  "relationshipTypes": [
+    {
+      "name": "DISCOVERED_IN",
+      "description": "Pattern or convention found in a specific code area (bridges to code ontology Symbol/Service)",
+      "sourceEntityType": "Pattern",
+      "targetEntityType": "Symbol",
+      "cardinality": "many-to-many"
+    },
+    {
+      "name": "APPLIES_TO",
+      "description": "Convention applies to a service or codebase area (bridges to code ontology Service)",
+      "sourceEntityType": "Convention",
+      "targetEntityType": "Service",
+      "cardinality": "many-to-many"
+    },
+    {
+      "name": "CHOSE",
+      "description": "Decision selected a pattern as the approach",
+      "sourceEntityType": "Decision",
+      "targetEntityType": "Pattern",
+      "cardinality": "many-to-one"
+    },
+    {
+      "name": "REJECTED",
+      "description": "Decision explicitly rejected a pattern or anti-pattern",
+      "sourceEntityType": "Decision",
+      "targetEntityType": "Pattern",
+      "cardinality": "many-to-many"
+    },
+    {
+      "name": "FIXES",
+      "description": "Pattern addresses a root cause class \u2014 using this pattern prevents this type of bug",
+      "sourceEntityType": "Pattern",
+      "targetEntityType": "RootCause",
+      "cardinality": "many-to-many"
+    },
+    {
+      "name": "PREVENTS",
+      "description": "Convention prevents a root cause \u2014 following this standard stops this bug category",
+      "sourceEntityType": "Convention",
+      "targetEntityType": "RootCause",
+      "cardinality": "many-to-many"
+    },
+    {
+      "name": "CAUSES",
+      "description": "Anti-pattern creates a root cause \u2014 this bad approach leads to this type of failure",
+      "sourceEntityType": "AntiPattern",
+      "targetEntityType": "RootCause",
+      "cardinality": "many-to-many"
+    },
+    {
+      "name": "REPLACED_BY",
+      "description": "Anti-pattern is replaced by a proper pattern",
+      "sourceEntityType": "AntiPattern",
+      "targetEntityType": "Pattern",
+      "cardinality": "many-to-one"
+    },
+    {
+      "name": "SUPERSEDES",
+      "description": "New decision supersedes an old one \u2014 conditions changed",
+      "sourceEntityType": "Decision",
+      "targetEntityType": "Decision",
+      "cardinality": "one-to-one"
+    },
+    {
+      "name": "VIOLATES",
+      "description": "Root cause was caused by violating a convention",
+      "sourceEntityType": "RootCause",
+      "targetEntityType": "Convention",
+      "cardinality": "many-to-many"
+    },
+    {
+      "name": "RELATED_TO",
+      "description": "Two decisions or patterns are related but neither supersedes the other",
+      "sourceEntityType": "Decision",
+      "targetEntityType": "Decision",
+      "cardinality": "many-to-many"
+    }
+  ],
+  "significance": {
+    "mode": "mixed",
+    "dimensions": [
+      {
+        "name": "recurrence",
+        "description": "How often this knowledge gets applied. High recurrence = high-value compound. Patterns used every session are more valuable than one-off discoveries.",
+        "weight": 0.35,
+        "direction": "opportunity",
+        "computation": {
+          "type": "external_score",
+          "externalScoreField": "occurrences"
+        }
+      },
+      {
+        "name": "blast_radius",
+        "description": "How much code this affects. A convention that applies repo-wide matters more than one for a single module. Measured via code ontology composition \u2014 count of connected Symbol/Service entities.",
+        "weight": 0.3,
+        "direction": "risk",
+        "computation": {
+          "type": "count_edges",
+          "edgeType": "APPLIES_TO",
+          "direction": "outgoing"
+        }
+      },
+      {
+        "name": "staleness",
+        "description": "How old is this knowledge? Decisions made 6 months ago against a codebase that's changed significantly may need revisiting. High staleness = review signal.",
+        "weight": 0.2,
+        "direction": "risk",
+        "computation": {
+          "type": "custom",
+          "customFunction": "compute_staleness"
+        }
+      },
+      {
+        "name": "violation_frequency",
+        "description": "How often root causes linked to this convention recur. High violation frequency = the convention isn't being followed, needs better enforcement or visibility.",
+        "weight": 0.15,
+        "direction": "risk",
+        "computation": {
+          "type": "custom",
+          "customFunction": "compute_violation_frequency"
+        }
+      }
+    ],
+    "synergy": {
+      "threshold": 0.4,
+      "multiplierFactor": 0.3
+    }
+  },
+  "metadata": {
+    "author": "Tzvika + Claude",
+    "createdAt": "2026-03-04",
+    "tags": [
+      "practice",
+      "engineering",
+      "compound",
+      "craft",
+      "learning"
+    ],
+    "sources": [
+      "ADR (Architecture Decision Records) pattern",
+      "Google SRE \u2014 postmortem culture",
+      "Toyota Production System \u2014 5 Whys root cause analysis",
+      "Ward Cunningham \u2014 technical debt metaphor",
+      "Martin Fowler \u2014 refactoring patterns"
+    ]
+  },
+  "constructiveOverrides": [
+    {
+      "element": "decision",
+      "elementType": "entity",
+      "pattern": "Build standalone first, wire into Sola second",
+      "justification": "For the Jira migration demo, chose to build the full pipeline as standalone Python (in work-system, not Sola repo) FIRST, validate it works end-to-end, THEN wire it into Sola's production patterns. Alternative was to build directly in the Sola repo from the start.",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-09"
+    },
+    {
+      "element": "convention",
+      "elementType": "entity",
+      "pattern": "Analytics calls belong in React components, not MobX stores",
+      "justification": "At Sola, analytics/tracking is called from React components and utility modules \u2014 never from inside MobX store actions. Side effects in stores exist (WebSocket in `appsEditorStore`), but the analytics convention is component-level. GitNexus production alignment caught this before implementation diverged.",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-09"
+    },
+    {
+      "element": "decision",
+      "elementType": "entity",
+      "pattern": "CS Agent v2 full engineering workflow in ~3 hours",
+      "justification": "The effort estimation pattern holds again. What looks like \"weeks of architecture work\" is hours when both systems are already understood, GitNexus gives instant production alignment, and Spekit prevents wandering. V1 shippable in hour 1, elite loop made it good in the next two.",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-09"
+    },
+    {
+      "element": "decision",
+      "elementType": "entity",
+      "pattern": "Elite loop MUST include production alignment via GitNexus",
+      "justification": "The elite loop (Direction \u2192 Completeness \u2192 Creative) is incomplete without a 4th step: Production Alignment. After the 3 design runs, query the production codebase via GitNexus to find existing patterns. Classify each design decision as EXACT MATCH / SIMILAR / NO PRECEDENT / CONTRADICTS. This turns the elite loop from \"design in isolation\" to \"design that converges with the team's existing work.\"",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-09"
+    },
+    {
+      "element": "decision",
+      "elementType": "entity",
+      "pattern": "Ethical constraints as design guidance, not gatekeeping",
+      "justification": "The most powerful way to enforce ethical constraints in a platform isn't blocking \u2014 it's redirecting. Show users where to look and suggest a better measure. The system becomes a guide, not a gatekeeper. This applies to any platform with user-defined schemas. **Pattern**: Constraint systems that *suggest alternatives* get adopted. Constraint systems that only block get circumvented.",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-09"
+    },
+    {
+      "element": "decision",
+      "elementType": "entity",
+      "pattern": "Build CT Natively in Python, Not Use CQL",
+      "justification": "CQL (Conexus AI's Categorical Query Language) is the closest existing tool to what Sv2 needs \u2014 functorial data migration with a theorem prover. We downloaded the JAR, wrote a CQL schema translation, and discovered: it's a Java Swing IDE with no headless/CLI mode. The math is identical to what we need but the packaging is wrong. Decision: implement the categorical constructions directly in Python inside `src/categorical/`, native to the pipeline.",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-09"
+    },
+    {
+      "element": "decision",
+      "elementType": "entity",
+      "pattern": "Build standalone first, wire into Sola second",
+      "justification": "For the Jira migration demo, chose to build the full pipeline as standalone Python (in work-system, not Sola repo) FIRST, validate it works end-to-end, THEN wire it into Sola's production patterns. Alternative was to build directly in the Sola repo from the start.",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-09"
+    },
+    {
+      "element": "convention",
+      "elementType": "entity",
+      "pattern": "Analytics calls belong in React components, not MobX stores",
+      "justification": "At Sola, analytics/tracking is called from React components and utility modules \u2014 never from inside MobX store actions. Side effects in stores exist (WebSocket in `appsEditorStore`), but the analytics convention is component-level. GitNexus production alignment caught this before implementation diverged.",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-09"
+    },
+    {
+      "element": "decision",
+      "elementType": "entity",
+      "pattern": "CS Agent v2 full engineering workflow in ~3 hours",
+      "justification": "The effort estimation pattern holds again. What looks like \"weeks of architecture work\" is hours when both systems are already understood, GitNexus gives instant production alignment, and Spekit prevents wandering. V1 shippable in hour 1, elite loop made it good in the next two.",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-09"
+    },
+    {
+      "element": "decision",
+      "elementType": "entity",
+      "pattern": "Elite loop MUST include production alignment via GitNexus",
+      "justification": "The elite loop (Direction \u2192 Completeness \u2192 Creative) is incomplete without a 4th step: Production Alignment. After the 3 design runs, query the production codebase via GitNexus to find existing patterns. Classify each design decision as EXACT MATCH / SIMILAR / NO PRECEDENT / CONTRADICTS. This turns the elite loop from \"design in isolation\" to \"design that converges with the team's existing work.\"",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-09"
+    },
+    {
+      "element": "decision",
+      "elementType": "entity",
+      "pattern": "Ethical constraints as design guidance, not gatekeeping",
+      "justification": "The most powerful way to enforce ethical constraints in a platform isn't blocking \u2014 it's redirecting. Show users where to look and suggest a better measure. The system becomes a guide, not a gatekeeper. This applies to any platform with user-defined schemas. **Pattern**: Constraint systems that *suggest alternatives* get adopted. Constraint systems that only block get circumvented.",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-09"
+    },
+    {
+      "element": "decision",
+      "elementType": "entity",
+      "pattern": "Build CT Natively in Python, Not Use CQL",
+      "justification": "CQL (Conexus AI's Categorical Query Language) is the closest existing tool to what Sv2 needs \u2014 functorial data migration with a theorem prover. We downloaded the JAR, wrote a CQL schema translation, and discovered: it's a Java Swing IDE with no headless/CLI mode. The math is identical to what we need but the packaging is wrong. Decision: implement the categorical constructions directly in Python inside `src/categorical/`, native to the pipeline.",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-09"
+    },
+    {
+      "element": "convention",
+      "elementType": "entity",
+      "pattern": "Use Jira REST API, Not MCP Atlassian",
+      "justification": "Do NOT use the mcp-atlassian Jira tools for creating issues. They have quirks \u2014 assignee lookup matched wrong person (Dor Swisa instead of Tzvika), Story Points field is required but errors are opaque, and the tool doesn't expose all fields cleanly. Use the Jira REST API directly via curl/scripts instead. We already have working patterns for this in `scripts/jira/` and the REST API gives full control over fields, assignee (by accountId), and custom fields.",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-20"
+    },
+    {
+      "element": "convention",
+      "elementType": "entity",
+      "pattern": "Source .env Before Running Sv2 Pipeline",
+      "justification": "The research pipeline requires TAVILY_API_KEY and ANTHROPIC_API_KEY. These live in `projects/Sv2/.env`. Always `set -a && source .env && set +a` before running pipeline commands. The shell environment doesn't inherit these automatically.",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-20"
+    },
+    {
+      "element": "decision",
+      "elementType": "entity",
+      "pattern": "Build standalone first, wire into Sola second",
+      "justification": "For the Jira migration demo, chose to build the full pipeline as standalone Python (in work-system, not Sola repo) FIRST, validate it works end-to-end, THEN wire it into Sola's production patterns. Alternative was to build directly in the Sola repo from the start.",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-20"
+    },
+    {
+      "element": "convention",
+      "elementType": "entity",
+      "pattern": "Analytics calls belong in React components, not MobX stores",
+      "justification": "At Sola, analytics/tracking is called from React components and utility modules \u2014 never from inside MobX store actions. Side effects in stores exist (WebSocket in `appsEditorStore`), but the analytics convention is component-level. GitNexus production alignment caught this before implementation diverged.",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-20"
+    },
+    {
+      "element": "decision",
+      "elementType": "entity",
+      "pattern": "CS Agent v2 full engineering workflow in ~3 hours",
+      "justification": "The effort estimation pattern holds again. What looks like \"weeks of architecture work\" is hours when both systems are already understood, GitNexus gives instant production alignment, and Spekit prevents wandering. V1 shippable in hour 1, elite loop made it good in the next two.",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-20"
+    },
+    {
+      "element": "decision",
+      "elementType": "entity",
+      "pattern": "Elite loop MUST include production alignment via GitNexus",
+      "justification": "The elite loop (Direction \u2192 Completeness \u2192 Creative) is incomplete without a 4th step: Production Alignment. After the 3 design runs, query the production codebase via GitNexus to find existing patterns. Classify each design decision as EXACT MATCH / SIMILAR / NO PRECEDENT / CONTRADICTS. This turns the elite loop from \"design in isolation\" to \"design that converges with the team's existing work.\"",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-20"
+    },
+    {
+      "element": "decision",
+      "elementType": "entity",
+      "pattern": "Ethical constraints as design guidance, not gatekeeping",
+      "justification": "The most powerful way to enforce ethical constraints in a platform isn't blocking \u2014 it's redirecting. Show users where to look and suggest a better measure. The system becomes a guide, not a gatekeeper. This applies to any platform with user-defined schemas. **Pattern**: Constraint systems that *suggest alternatives* get adopted. Constraint systems that only block get circumvented.",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-20"
+    },
+    {
+      "element": "decision",
+      "elementType": "entity",
+      "pattern": "Build CT Natively in Python, Not Use CQL",
+      "justification": "CQL (Conexus AI's Categorical Query Language) is the closest existing tool to what Sv2 needs \u2014 functorial data migration with a theorem prover. We downloaded the JAR, wrote a CQL schema translation, and discovered: it's a Java Swing IDE with no headless/CLI mode. The math is identical to what we need but the packaging is wrong. Decision: implement the categorical constructions directly in Python inside `src/categorical/`, native to the pipeline.",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-20"
+    },
+    {
+      "element": "decision",
+      "elementType": "entity",
+      "pattern": "Graph as source of truth for task lifecycle",
+      "justification": "`next-actions.md` moved from source of truth to rendered view. Graph (`NextAction` vertices) is authoritative. Three options considered: read-only+commands, scratch zone in file, file-stays-primary. Chose read-only dashboard with `inbox.md` as capture surface and `next-actions-workspace.md` concept dropped in favor of existing inbox.md pattern.",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-20"
+    }
+  ]
+}

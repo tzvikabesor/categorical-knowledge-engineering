@@ -1,0 +1,842 @@
+{
+  "id": "thought-leadership-v1",
+  "name": "Thought Leadership",
+  "version": "1.2.0",
+  "domain": "thought-leadership",
+  "module_type": "core",
+  "description": "The practice of becoming known for what you actually think and do. Two layers: the practice (authentic expression, consistency, depth) and the impact (influence, affluence, opportunities). The ontology forces every piece of content to answer: what territory am I claiming, what's my specific take, what's my evidence, and who is this for?",
+  "purpose": [
+    "enabling",
+    "reflective",
+    "strategic"
+  ],
+  "composable_with": ["personal", "work", "capabilities", "system"],
+  "entityTypes": [
+    {
+      "name": "Pillar",
+      "description": "A major theme territory you own. 3-5 max. Each pillar is a space where you have genuine authority through lived experience and built artifacts. Not aspirational — grounded in what you actually do.",
+      "primaryLabel": "name",
+      "identifiers": ["pillar_id"],
+      "properties": [
+        {
+          "name": "pillar_id",
+          "type": "string",
+          "required": true,
+          "description": "Unique identifier"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "Pillar name — short, memorable, ownable"
+        },
+        {
+          "name": "tagline",
+          "type": "string",
+          "required": true,
+          "description": "One sentence that captures the pillar's essence"
+        },
+        {
+          "name": "authority_source",
+          "type": "string",
+          "required": true,
+          "description": "What gives you the right to speak on this — built artifacts, years of practice, unique combination"
+        },
+        {
+          "name": "audience_appeal",
+          "type": "string",
+          "required": true,
+          "description": "broad | medium | niche — how wide the natural audience is"
+        },
+        {
+          "name": "content_density",
+          "type": "string",
+          "required": false,
+          "description": "high | medium | low — how much material you already have to draw from"
+        },
+        {
+          "name": "differentiation",
+          "type": "string",
+          "required": true,
+          "description": "What makes your take on this different from everyone else's"
+        }
+      ]
+    },
+    {
+      "name": "Angle",
+      "description": "A specific, ownable take within a pillar. The actual opinion or framing that makes people stop scrolling. An angle is not a topic — it's a position. 'Knowledge graphs' is a topic. 'Structure beats vibes' is an angle.",
+      "primaryLabel": "name",
+      "identifiers": ["angle_id"],
+      "properties": [
+        {
+          "name": "angle_id",
+          "type": "string",
+          "required": true,
+          "description": "Unique identifier"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "The angle — a position, not a topic"
+        },
+        {
+          "name": "tension",
+          "type": "string",
+          "required": true,
+          "description": "What this angle pushes against. Good angles create productive disagreement."
+        },
+        {
+          "name": "one_liner",
+          "type": "string",
+          "required": false,
+          "description": "The angle compressed to one shareable sentence"
+        },
+        {
+          "name": "depth",
+          "type": "string",
+          "required": true,
+          "description": "gateway | positioning | authority — how deep this goes. Gateway = accessible entry point. Authority = requires context to appreciate."
+        },
+        {
+          "name": "evergreen",
+          "type": "boolean",
+          "required": false,
+          "description": "True if this angle stays relevant regardless of news cycle"
+        }
+      ]
+    },
+    {
+      "name": "Proof",
+      "description": "A concrete artifact, result, number, or story from real work that backs an angle. Not theory — evidence. The thing that makes the difference between thought leadership and thought followership.",
+      "primaryLabel": "name",
+      "identifiers": ["proof_id"],
+      "properties": [
+        {
+          "name": "proof_id",
+          "type": "string",
+          "required": true,
+          "description": "Unique identifier"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "What the proof is"
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "required": true,
+          "description": "artifact | metric | story | framework | demonstration — what kind of evidence"
+        },
+        {
+          "name": "specificity",
+          "type": "string",
+          "required": true,
+          "description": "The concrete detail that makes it real. Numbers, names, timelines."
+        },
+        {
+          "name": "shareability",
+          "type": "string",
+          "required": true,
+          "description": "public | anonymized | private — can this be shared openly, with details changed, or only referenced obliquely?"
+        },
+        {
+          "name": "wow_factor",
+          "type": "string",
+          "required": false,
+          "description": "high | medium | low — does this make people stop and say 'wait, you actually did that?'"
+        }
+      ]
+    },
+    {
+      "name": "Audience",
+      "description": "A segment of people with shared interests, problems, or aspirations who would find your content valuable. Not demographics — psychographics. What do they care about and why?",
+      "primaryLabel": "name",
+      "identifiers": ["audience_id"],
+      "properties": [
+        {
+          "name": "audience_id",
+          "type": "string",
+          "required": true,
+          "description": "Unique identifier"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "Segment name"
+        },
+        {
+          "name": "size_estimate",
+          "type": "string",
+          "required": false,
+          "description": "large | medium | small | tiny — rough sense of addressable audience"
+        },
+        {
+          "name": "pain",
+          "type": "string",
+          "required": true,
+          "description": "What problem or aspiration drives them to seek content like yours"
+        },
+        {
+          "name": "where_they_are",
+          "type": "string",
+          "required": true,
+          "description": "Platforms, communities, conferences where this audience gathers"
+        },
+        {
+          "name": "what_they_share",
+          "type": "string",
+          "required": false,
+          "description": "What kind of content this audience amplifies — helps with virality"
+        },
+        {
+          "name": "value_to_you",
+          "type": "string",
+          "required": false,
+          "description": "Why reaching this audience matters — opportunities, collaboration, learning, validation"
+        }
+      ]
+    },
+    {
+      "name": "Post",
+      "description": "An actual piece of content — published or planned. The atomic unit of expression. Every post is the intersection of a pillar, angle, proof, and audience.",
+      "primaryLabel": "title",
+      "identifiers": ["post_id"],
+      "properties": [
+        {
+          "name": "post_id",
+          "type": "string",
+          "required": true,
+          "description": "Unique identifier"
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "Working title or hook"
+        },
+        {
+          "name": "format",
+          "type": "string",
+          "required": true,
+          "description": "linkedin_post | linkedin_article | linkedin_newsletter | thread | podcast_appearance | talk | blog | video"
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "required": true,
+          "description": "idea | drafted | published | repurposed"
+        },
+        {
+          "name": "hook",
+          "type": "string",
+          "required": false,
+          "description": "The opening line — what makes someone stop scrolling"
+        },
+        {
+          "name": "core_idea",
+          "type": "string",
+          "required": true,
+          "description": "The one thing this post says. If you can't say it in one sentence, the post isn't ready."
+        },
+        {
+          "name": "published_date",
+          "type": "string",
+          "required": false,
+          "description": "ISO date when published"
+        },
+        {
+          "name": "url",
+          "type": "string",
+          "required": false,
+          "description": "Link to published post"
+        }
+      ]
+    },
+    {
+      "name": "Series",
+      "description": "A connected sequence of posts that builds a narrative over time. Series create anticipation and compound attention. They also solve the ADHD consistency problem — you're not starting from zero each time, you're continuing a thread.",
+      "primaryLabel": "name",
+      "identifiers": ["series_id"],
+      "properties": [
+        {
+          "name": "series_id",
+          "type": "string",
+          "required": true,
+          "description": "Unique identifier"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "Series name"
+        },
+        {
+          "name": "premise",
+          "type": "string",
+          "required": true,
+          "description": "What this series is about and why it exists as a sequence"
+        },
+        {
+          "name": "planned_length",
+          "type": "integer",
+          "required": false,
+          "description": "Planned number of posts (null = open-ended)"
+        },
+        {
+          "name": "cadence",
+          "type": "string",
+          "required": false,
+          "description": "weekly | biweekly | irregular — how often new posts in the series"
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "required": true,
+          "description": "planned | active | completed | abandoned"
+        }
+      ]
+    },
+    {
+      "name": "Channel",
+      "description": "A platform or medium where you show up. Each channel has different mechanics, audiences, and content requirements. Not all channels are active — some are future expansion targets.",
+      "primaryLabel": "name",
+      "identifiers": ["channel_id"],
+      "properties": [
+        {
+          "name": "channel_id",
+          "type": "string",
+          "required": true,
+          "description": "Unique identifier"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "Channel name"
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "required": true,
+          "description": "social | newsletter | speaking | podcast | community | video | writing"
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "required": true,
+          "description": "primary | active | experimental | planned | inactive"
+        },
+        {
+          "name": "mechanics",
+          "type": "string",
+          "required": false,
+          "description": "How the algorithm/distribution works on this channel"
+        },
+        {
+          "name": "content_fit",
+          "type": "string",
+          "required": false,
+          "description": "What kind of content works best on this channel"
+        },
+        {
+          "name": "current_presence",
+          "type": "string",
+          "required": false,
+          "description": "Your current state on this channel — followers, activity level, etc."
+        }
+      ]
+    },
+    {
+      "name": "Goal",
+      "description": "A measurable outcome target with a timeframe. Goals are lagging indicators — they prove the practice is landing. They also serve as external anchors for ADHD brains where distant things don't feel real.",
+      "primaryLabel": "name",
+      "identifiers": ["goal_id"],
+      "properties": [
+        {
+          "name": "goal_id",
+          "type": "string",
+          "required": true,
+          "description": "Unique identifier"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "Goal name"
+        },
+        {
+          "name": "metric",
+          "type": "string",
+          "required": true,
+          "description": "What's measured"
+        },
+        {
+          "name": "threshold",
+          "type": "string",
+          "required": true,
+          "description": "Target value"
+        },
+        {
+          "name": "timeframe",
+          "type": "string",
+          "required": true,
+          "description": "3m | 6m | 12m — when this should be achieved"
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "required": true,
+          "description": "practice | influence | affluence — what layer this goal measures"
+        },
+        {
+          "name": "current_value",
+          "type": "string",
+          "required": false,
+          "description": "Current state of the metric"
+        },
+        {
+          "name": "why_this_matters",
+          "type": "string",
+          "required": false,
+          "description": "Why this specific threshold at this specific time"
+        }
+      ]
+    },
+    {
+      "name": "Signal",
+      "description": "Evidence of real-world impact — an inbound DM, invitation, mention, collaboration request, job approach. Signals are the proof that influence is converting to something tangible.",
+      "primaryLabel": "name",
+      "identifiers": ["signal_id"],
+      "properties": [
+        {
+          "name": "signal_id",
+          "type": "string",
+          "required": true,
+          "description": "Unique identifier"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "What happened"
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "required": true,
+          "description": "inbound_dm | mention | invitation | collaboration | job_approach | media | paid_opportunity | vocabulary_adoption"
+        },
+        {
+          "name": "date",
+          "type": "string",
+          "required": true,
+          "description": "ISO date when it happened"
+        },
+        {
+          "name": "source_person",
+          "type": "string",
+          "required": false,
+          "description": "Who initiated — name or anonymized description"
+        },
+        {
+          "name": "significance",
+          "type": "string",
+          "required": true,
+          "description": "high | medium | low — how much this matters"
+        },
+        {
+          "name": "notes",
+          "type": "string",
+          "required": false,
+          "description": "Context about what happened and why it matters"
+        }
+      ]
+    },
+    {
+      "name": "Framework",
+      "description": "A named methodology, model, or system you create and give away. The ultimate thought leadership asset. Wardley created Wardley Mapping. Forte created PARA. Doshi created LNO. When you name something and it spreads, you own a piece of how people think. Distinct from Angle (which is a position) — a Framework is a tool others can use.",
+      "primaryLabel": "name",
+      "identifiers": ["framework_id"],
+      "properties": [
+        {
+          "name": "framework_id",
+          "type": "string",
+          "required": true,
+          "description": "Unique identifier"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "The named framework — short, memorable, teachable"
+        },
+        {
+          "name": "what_it_does",
+          "type": "string",
+          "required": true,
+          "description": "What problem this framework helps people solve"
+        },
+        {
+          "name": "origin_story",
+          "type": "string",
+          "required": true,
+          "description": "How this framework emerged from your real work — the earned secret"
+        },
+        {
+          "name": "teachability",
+          "type": "string",
+          "required": true,
+          "description": "high | medium | low — can someone else use this after reading one post about it?"
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "required": true,
+          "description": "emerging | named | documented | taught | adopted — lifecycle stage"
+        },
+        {
+          "name": "monetizable",
+          "type": "boolean",
+          "required": false,
+          "description": "Could this become a course, book chapter, or consulting offering?"
+        }
+      ]
+    },
+    {
+      "name": "EngagementPractice",
+      "description": "A regular activity that builds presence without being a post. Commenting on others' content, participating in communities, responding to threads. Research shows commenting carries 2x the algorithmic weight of likes, and 15-20 min/day of strategic commenting is arguably more important than posting.",
+      "primaryLabel": "name",
+      "identifiers": ["practice_id"],
+      "properties": [
+        {
+          "name": "practice_id",
+          "type": "string",
+          "required": true,
+          "description": "Unique identifier"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "Practice name"
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "required": true,
+          "description": "commenting | community_participation | responding | curating | networking"
+        },
+        {
+          "name": "cadence",
+          "type": "string",
+          "required": true,
+          "description": "daily | weekly | per_post — how often this should happen"
+        },
+        {
+          "name": "time_investment",
+          "type": "string",
+          "required": true,
+          "description": "Minutes per session"
+        },
+        {
+          "name": "energy_level",
+          "type": "string",
+          "required": true,
+          "description": "high | moderate | low — what energy state this requires. Designed for ADHD energy management."
+        },
+        {
+          "name": "target_spaces",
+          "type": "string",
+          "required": false,
+          "description": "Which communities, people, or topics to engage with"
+        }
+      ]
+    },
+    {
+      "name": "TrendSignal",
+      "description": "A news item, viral moment, paper, or industry event worth responding to. Not all trends are worth your time — only ones where you have an earned angle, where the trend validates or challenges your pillars. The filter: can you say something the trend doesn't say, based on your actual work?",
+      "primaryLabel": "name",
+      "identifiers": ["trend_id"],
+      "properties": [
+        {
+          "name": "trend_id",
+          "type": "string",
+          "required": true,
+          "description": "Unique identifier"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "What the trend is"
+        },
+        {
+          "name": "source",
+          "type": "string",
+          "required": true,
+          "description": "Where it came from — HackerNews, arXiv, Twitter, LinkedIn, news"
+        },
+        {
+          "name": "date",
+          "type": "string",
+          "required": true,
+          "description": "ISO date when detected"
+        },
+        {
+          "name": "what_it_says",
+          "type": "string",
+          "required": true,
+          "description": "The trend's claim or narrative in one sentence"
+        },
+        {
+          "name": "my_angle",
+          "type": "string",
+          "required": true,
+          "description": "What you add that the trend doesn't say — must be earned from real work, not just opinion"
+        },
+        {
+          "name": "pillar_relevance",
+          "type": "string",
+          "required": true,
+          "description": "Which pillar(s) this connects to"
+        },
+        {
+          "name": "urgency",
+          "type": "string",
+          "required": true,
+          "description": "hot | warm | evergreen — how time-sensitive a response is"
+        },
+        {
+          "name": "worth_responding",
+          "type": "boolean",
+          "required": true,
+          "description": "False if the trend doesn't give you a genuine earned angle — filter before it becomes a post"
+        }
+      ]
+    },
+    {
+      "name": "Exemplar",
+      "description": "A person or brand whose thought leadership approach is worth studying. Not to copy — to understand what works and adapt the principles.",
+      "primaryLabel": "name",
+      "identifiers": ["exemplar_id"],
+      "properties": [
+        {
+          "name": "exemplar_id",
+          "type": "string",
+          "required": true,
+          "description": "Unique identifier"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "Person or brand name"
+        },
+        {
+          "name": "platform",
+          "type": "string",
+          "required": true,
+          "description": "Where they're most visible"
+        },
+        {
+          "name": "what_to_learn",
+          "type": "string",
+          "required": true,
+          "description": "What specifically is worth studying about their approach"
+        },
+        {
+          "name": "relevance",
+          "type": "string",
+          "required": true,
+          "description": "How their approach maps to what you're building"
+        },
+        {
+          "name": "url",
+          "type": "string",
+          "required": false,
+          "description": "Link to their primary platform"
+        }
+      ]
+    }
+  ],
+  "relationshipTypes": [
+    {
+      "name": "HAS_ANGLE",
+      "description": "A pillar contains specific angles — the ownable takes within a territory",
+      "source": "Pillar",
+      "target": "Angle"
+    },
+    {
+      "name": "SUPPORTED_BY",
+      "description": "An angle is backed by concrete proof from real work",
+      "source": "Angle",
+      "target": "Proof"
+    },
+    {
+      "name": "RESONATES_WITH",
+      "description": "An angle naturally appeals to a specific audience segment",
+      "source": "Angle",
+      "target": "Audience"
+    },
+    {
+      "name": "BELONGS_TO",
+      "description": "A post plants a flag in a pillar's territory",
+      "source": "Post",
+      "target": "Pillar"
+    },
+    {
+      "name": "USES_ANGLE",
+      "description": "A post takes a specific angle — the position it argues",
+      "source": "Post",
+      "target": "Angle"
+    },
+    {
+      "name": "CITES",
+      "description": "A post references concrete proof as evidence",
+      "source": "Post",
+      "target": "Proof"
+    },
+    {
+      "name": "TARGETS",
+      "description": "A post is written for a specific audience segment",
+      "source": "Post",
+      "target": "Audience"
+    },
+    {
+      "name": "PART_OF",
+      "description": "A post is an episode in a connected series",
+      "source": "Post",
+      "target": "Series"
+    },
+    {
+      "name": "PUBLISHED_ON",
+      "description": "A post appears on a specific channel",
+      "source": "Post",
+      "target": "Channel"
+    },
+    {
+      "name": "GATEWAY_TO",
+      "description": "A lighter post links to deeper content — the funnel between surface and depth",
+      "source": "Post",
+      "target": "Post"
+    },
+    {
+      "name": "TRIGGERED_BY",
+      "description": "A real-world signal was caused by specific content",
+      "source": "Signal",
+      "target": "Post"
+    },
+    {
+      "name": "ADVANCES",
+      "description": "A signal moves you toward a specific goal",
+      "source": "Signal",
+      "target": "Goal"
+    },
+    {
+      "name": "MEASURED_ON",
+      "description": "A goal is tracked on a specific channel",
+      "source": "Goal",
+      "target": "Channel"
+    },
+    {
+      "name": "EVOLVES_INTO",
+      "description": "An angle develops into a more refined or expanded angle over time — your thinking in public",
+      "source": "Angle",
+      "target": "Angle"
+    },
+    {
+      "name": "COMPETES_WITH",
+      "description": "Two angles create productive tension — you hold both, and the tension is itself interesting",
+      "source": "Angle",
+      "target": "Angle"
+    },
+    {
+      "name": "MODELED_BY",
+      "description": "An approach or tactic is exemplified by someone worth studying",
+      "source": "Channel",
+      "target": "Exemplar"
+    },
+    {
+      "name": "SERIES_ON",
+      "description": "A series runs on a specific channel",
+      "source": "Series",
+      "target": "Channel"
+    },
+    {
+      "name": "ATTRACTS",
+      "description": "A channel naturally reaches a specific audience",
+      "source": "Channel",
+      "target": "Audience"
+    },
+    {
+      "name": "DERIVED_FROM",
+      "description": "A post is remixed/repurposed from another piece of content. One podcast → carousel + 3 posts + newsletter. The repurposing chain is structural, not ad-hoc.",
+      "source": "Post",
+      "target": "Post"
+    },
+    {
+      "name": "TEACHES",
+      "description": "A framework is taught to a specific audience — the value delivery",
+      "source": "Framework",
+      "target": "Audience"
+    },
+    {
+      "name": "EMERGED_FROM",
+      "description": "A framework emerged from specific proof — the earned secret origin",
+      "source": "Framework",
+      "target": "Proof"
+    },
+    {
+      "name": "EXPRESSES",
+      "description": "A post introduces, explains, or demonstrates a framework",
+      "source": "Post",
+      "target": "Framework"
+    },
+    {
+      "name": "PRACTICED_ON",
+      "description": "An engagement practice happens on a specific channel",
+      "source": "EngagementPractice",
+      "target": "Channel"
+    },
+    {
+      "name": "ENGAGES_WITH",
+      "description": "An engagement practice targets a specific audience segment",
+      "source": "EngagementPractice",
+      "target": "Audience"
+    },
+    {
+      "name": "EXEMPLIFIES",
+      "description": "An exemplar demonstrates how a specific framework or angle works in practice",
+      "source": "Exemplar",
+      "target": "Framework"
+    },
+    {
+      "name": "RESPONDS_TO",
+      "description": "A post takes a position on a trend — not reporting it, adding an earned perspective on it",
+      "source": "Post",
+      "target": "TrendSignal"
+    },
+    {
+      "name": "VALIDATES",
+      "description": "A trend proves one of your angles — 'vibe coding goes viral' validates 'structure beats vibes'",
+      "source": "TrendSignal",
+      "target": "Angle"
+    },
+    {
+      "name": "CONTRADICTS",
+      "description": "A trend challenges one of your angles — forces you to update or defend your position",
+      "source": "TrendSignal",
+      "target": "Angle"
+    }
+  ],
+  "compositionNotes": {
+    "personal": "Pillars compose with personal Values and Needs (authenticity need → practice quality). Philosophy shapes Angles. Proof entities bridge to CreativeWork and Pattern in personal domain.",
+    "work": "Proof entities often originate from WorkProject artifacts. Sv2, categorical foundations, PLG work all generate proof. Post publication tracked as Task. Audience overlaps with Person entities (people you know who represent segments).",
+    "capabilities": "Publishing workflow as a Capability. Content creation tools. Analytics tools. Scheduling tools. Each becomes a capability with reliability tracking.",
+    "system": "Thought leadership as an Area (or sub-area of Work/Own). Posts and cadence tracked in review cadences. Series connect to SysProject."
+  }
+}

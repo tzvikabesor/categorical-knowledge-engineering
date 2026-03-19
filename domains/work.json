@@ -1,0 +1,1073 @@
+{
+  "id": "sola-work-v1",
+  "name": "Work Intelligence",
+  "version": "1.0.36",
+  "domain": "work",
+  "description": "General work intelligence \u2014 surfaces what needs attention across projects, tasks, goals, and people. The universal ontology that makes Day 1 work for anyone who connects Slack.",
+  "purpose": "enabling",
+  "entityTypes": [
+    {
+      "name": "Person",
+      "description": "Someone who does work \u2014 mentioned in conversations, assigned to tasks, owns goals",
+      "properties": [
+        {
+          "name": "person_id",
+          "type": "string",
+          "required": true,
+          "description": "Unique identifier (derived from Slack user ID, email, or name)"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "Display name"
+        },
+        {
+          "name": "email",
+          "type": "string",
+          "required": false,
+          "description": "Email address"
+        },
+        {
+          "name": "role",
+          "type": "string",
+          "required": false,
+          "description": "Role or title if known"
+        },
+        {
+          "name": "last_active",
+          "type": "datetime",
+          "required": false,
+          "description": "Last time this person was mentioned or active"
+        },
+        {
+          "name": "is_sola_user",
+          "type": "boolean",
+          "required": false,
+          "description": "Whether this person is a registered Sola user (matched by email). Used by GROW cards to identify invite candidates."
+        }
+      ],
+      "primaryLabel": "name",
+      "identifiers": [
+        "person_id"
+      ],
+      "resolution": {
+        "canonicalFields": [
+          "email"
+        ],
+        "stringMatch": {
+          "fields": [
+            "name"
+          ],
+          "algorithm": "jaro_winkler",
+          "autoMergeThreshold": 0.85,
+          "candidateThreshold": 0.7
+        },
+        "structuralMatch": {
+          "enabled": true,
+          "alpha": 0.6,
+          "neighborTypes": [
+            "Task",
+            "Project",
+            "Commitment"
+          ],
+          "neighborRelationships": [
+            "ASSIGNED_TO",
+            "WORKS_ON",
+            "COMMITTED_BY",
+            "DECIDED_BY"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Project",
+      "description": "A bounded piece of work \u2014 has a beginning and end, involves people, contains tasks",
+      "properties": [
+        {
+          "name": "project_id",
+          "type": "string",
+          "required": true,
+          "description": "Unique identifier"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "Project name"
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "required": false,
+          "description": "Current status if detectable (active, stalled, completed)"
+        },
+        {
+          "name": "first_mentioned",
+          "type": "datetime",
+          "required": false,
+          "description": "When this project first appeared in conversations"
+        },
+        {
+          "name": "last_mentioned",
+          "type": "datetime",
+          "required": false,
+          "description": "Most recent mention"
+        },
+        {
+          "name": "mention_count",
+          "type": "number",
+          "required": false,
+          "description": "Total times referenced across all sources"
+        }
+      ],
+      "primaryLabel": "name",
+      "identifiers": [
+        "project_id"
+      ],
+      "resolution": {
+        "canonicalFields": [],
+        "stringMatch": {
+          "fields": [
+            "name"
+          ],
+          "algorithm": "token_jaccard",
+          "autoMergeThreshold": 0.8,
+          "candidateThreshold": 0.6
+        },
+        "structuralMatch": {
+          "enabled": true,
+          "alpha": 0.5,
+          "neighborTypes": [
+            "Person",
+            "Task"
+          ],
+          "neighborRelationships": [
+            "WORKS_ON",
+            "BELONGS_TO"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Task",
+      "description": "A specific thing to do \u2014 an action, commitment, or deliverable someone needs to complete",
+      "properties": [
+        {
+          "name": "task_id",
+          "type": "string",
+          "required": true,
+          "description": "Unique identifier"
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": true,
+          "description": "What needs to be done"
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "required": false,
+          "description": "Status if detectable (open, in_progress, done, blocked)"
+        },
+        {
+          "name": "deadline",
+          "type": "datetime",
+          "required": false,
+          "description": "Due date if mentioned"
+        },
+        {
+          "name": "source",
+          "type": "string",
+          "required": false,
+          "description": "Where this task was found (channel, thread, Jira)"
+        },
+        {
+          "name": "last_mentioned",
+          "type": "datetime",
+          "required": false,
+          "description": "Most recent mention"
+        }
+      ],
+      "primaryLabel": "description",
+      "identifiers": [
+        "task_id"
+      ]
+    },
+    {
+      "name": "Goal",
+      "description": "An objective someone is trying to achieve \u2014 broader than a task, connects to projects and people",
+      "properties": [
+        {
+          "name": "goal_id",
+          "type": "string",
+          "required": true,
+          "description": "Unique identifier"
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": true,
+          "description": "What the person is trying to achieve"
+        },
+        {
+          "name": "timeframe",
+          "type": "string",
+          "required": false,
+          "description": "Target timeframe if known (this week, Q1, by March)"
+        },
+        {
+          "name": "source",
+          "type": "string",
+          "required": false,
+          "description": "Where this goal was articulated"
+        }
+      ],
+      "primaryLabel": "description",
+      "identifiers": [
+        "goal_id"
+      ]
+    },
+    {
+      "name": "Workflow",
+      "description": "An automated sequence of actions \u2014 a DAG of blocks that executes on a trigger. Monitors assets, produces findings, learns from each run.",
+      "properties": [
+        {
+          "name": "workflow_id",
+          "type": "string",
+          "required": true,
+          "description": "Unique identifier (from Sola Plans API)"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "Workflow name"
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "What this workflow does"
+        },
+        {
+          "name": "trigger_type",
+          "type": "string",
+          "required": false,
+          "description": "How it fires: SCHEDULE, ALERT, WEBHOOK, MANUAL, ONTOLOGY_FINDING"
+        },
+        {
+          "name": "block_count",
+          "type": "number",
+          "required": false,
+          "description": "Number of blocks in the DAG"
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "required": false,
+          "description": "Current status: active, paused, draft, failed"
+        },
+        {
+          "name": "domain",
+          "type": "string",
+          "required": false,
+          "description": "Domain this workflow serves (security, work, plg)"
+        },
+        {
+          "name": "template_id",
+          "type": "string",
+          "required": false,
+          "description": "Source template ID if installed from library"
+        },
+        {
+          "name": "created_at",
+          "type": "datetime",
+          "required": false,
+          "description": "When the workflow was created"
+        },
+        {
+          "name": "last_executed",
+          "type": "datetime",
+          "required": false,
+          "description": "Last successful execution time"
+        },
+        {
+          "name": "execution_count",
+          "type": "number",
+          "required": false,
+          "description": "Total executions"
+        },
+        {
+          "name": "success_rate",
+          "type": "number",
+          "required": false,
+          "description": "Ratio of successful executions (0.0-1.0)"
+        }
+      ],
+      "primaryLabel": "name",
+      "identifiers": [
+        "workflow_id"
+      ]
+    },
+    {
+      "name": "WorkflowExecution",
+      "description": "A single run of a workflow \u2014 captures what happened, what was found, and what was done",
+      "properties": [
+        {
+          "name": "execution_id",
+          "type": "string",
+          "required": true,
+          "description": "Unique execution identifier"
+        },
+        {
+          "name": "workflow_id",
+          "type": "string",
+          "required": true,
+          "description": "Parent workflow ID"
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "required": true,
+          "description": "Execution status: running, succeeded, failed, timed_out"
+        },
+        {
+          "name": "started_at",
+          "type": "datetime",
+          "required": true,
+          "description": "When execution began"
+        },
+        {
+          "name": "completed_at",
+          "type": "datetime",
+          "required": false,
+          "description": "When execution finished"
+        },
+        {
+          "name": "duration_seconds",
+          "type": "number",
+          "required": false,
+          "description": "Total execution duration"
+        },
+        {
+          "name": "blocks_executed",
+          "type": "number",
+          "required": false,
+          "description": "How many blocks ran"
+        },
+        {
+          "name": "trigger_source",
+          "type": "string",
+          "required": false,
+          "description": "What triggered this run (schedule, alert ID, manual, finding ID)"
+        },
+        {
+          "name": "output_summary",
+          "type": "string",
+          "required": false,
+          "description": "Summary of what the execution produced"
+        },
+        {
+          "name": "findings_count",
+          "type": "number",
+          "required": false,
+          "description": "Number of findings produced"
+        }
+      ],
+      "primaryLabel": "execution_id",
+      "identifiers": [
+        "execution_id"
+      ]
+    },
+    {
+      "name": "Decision",
+      "description": "A choice that was made \u2014 changes direction, resolves ambiguity, or sets a constraint. The organizational record of 'we decided X because Y'.",
+      "properties": [
+        {
+          "name": "decision_id",
+          "type": "string",
+          "required": true,
+          "description": "Unique identifier"
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": true,
+          "description": "What was decided"
+        },
+        {
+          "name": "rationale",
+          "type": "string",
+          "required": false,
+          "description": "Why \u2014 the reasoning behind the decision"
+        },
+        {
+          "name": "decided_at",
+          "type": "datetime",
+          "required": false,
+          "description": "When the decision was communicated"
+        },
+        {
+          "name": "source",
+          "type": "string",
+          "required": false,
+          "description": "Where the decision was made (channel, thread, meeting)"
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "description": "What this decision affects (team, project, company)"
+        }
+      ],
+      "primaryLabel": "description",
+      "identifiers": [
+        "decision_id"
+      ]
+    },
+    {
+      "name": "Blocker",
+      "description": "Something preventing progress \u2014 a dependency, missing access, broken system, or waiting-on. The signal that work is stuck.",
+      "properties": [
+        {
+          "name": "blocker_id",
+          "type": "string",
+          "required": true,
+          "description": "Unique identifier"
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": true,
+          "description": "What's blocked and why"
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "required": false,
+          "description": "Current state: active, resolved, workaround"
+        },
+        {
+          "name": "reported_at",
+          "type": "datetime",
+          "required": false,
+          "description": "When first reported"
+        },
+        {
+          "name": "resolved_at",
+          "type": "datetime",
+          "required": false,
+          "description": "When resolved (null if still active)"
+        },
+        {
+          "name": "source",
+          "type": "string",
+          "required": false,
+          "description": "Where the blocker was reported"
+        },
+        {
+          "name": "severity",
+          "type": "string",
+          "required": false,
+          "description": "Impact: critical (stops all work), high (stops one workstream), medium (slows work)"
+        }
+      ],
+      "primaryLabel": "description",
+      "identifiers": [
+        "blocker_id"
+      ]
+    },
+    {
+      "name": "Question",
+      "description": "Something someone needs answered \u2014 a request for information, clarification, or approval. Unanswered questions are invisible blockers.",
+      "properties": [
+        {
+          "name": "question_id",
+          "type": "string",
+          "required": true,
+          "description": "Unique identifier"
+        },
+        {
+          "name": "text",
+          "type": "string",
+          "required": true,
+          "description": "The question being asked"
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "required": false,
+          "description": "answered, unanswered, redirected"
+        },
+        {
+          "name": "asked_at",
+          "type": "datetime",
+          "required": false,
+          "description": "When asked"
+        },
+        {
+          "name": "answered_at",
+          "type": "datetime",
+          "required": false,
+          "description": "When answered (null if still open)"
+        },
+        {
+          "name": "source",
+          "type": "string",
+          "required": false,
+          "description": "Where the question was asked (channel, thread, DM)"
+        }
+      ],
+      "primaryLabel": "text",
+      "identifiers": [
+        "question_id"
+      ]
+    },
+    {
+      "name": "Commitment",
+      "description": "A public promise to deliver something by a time \u2014 'I will X by Y'. The visible contract between a person and the org. Absence of commitments is itself a signal.",
+      "properties": [
+        {
+          "name": "commitment_id",
+          "type": "string",
+          "required": true,
+          "description": "Unique identifier"
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": true,
+          "description": "What was promised"
+        },
+        {
+          "name": "deadline",
+          "type": "datetime",
+          "required": false,
+          "description": "When it's due"
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "required": false,
+          "description": "open, fulfilled, missed, withdrawn"
+        },
+        {
+          "name": "made_at",
+          "type": "datetime",
+          "required": false,
+          "description": "When the commitment was made"
+        },
+        {
+          "name": "source",
+          "type": "string",
+          "required": false,
+          "description": "Where the commitment was made"
+        }
+      ],
+      "primaryLabel": "description",
+      "identifiers": [
+        "commitment_id"
+      ]
+    }
+  ],
+  "relationshipTypes": [
+    {
+      "name": "WORKS_ON",
+      "description": "Person is involved in a project",
+      "sourceEntityType": "Person",
+      "targetEntityType": "Project",
+      "cardinality": "many-to-many"
+    },
+    {
+      "name": "ASSIGNED_TO",
+      "description": "Task is assigned to or owned by a person",
+      "sourceEntityType": "Task",
+      "targetEntityType": "Person",
+      "cardinality": "many-to-many"
+    },
+    {
+      "name": "BELONGS_TO",
+      "description": "Task belongs to a project",
+      "sourceEntityType": "Task",
+      "targetEntityType": "Project",
+      "cardinality": "many-to-many"
+    },
+    {
+      "name": "BLOCKS",
+      "description": "One task blocks another \u2014 can't proceed until this is done",
+      "sourceEntityType": "Task",
+      "targetEntityType": "Task",
+      "cardinality": "many-to-many"
+    },
+    {
+      "name": "OWNS_GOAL",
+      "description": "Person owns or is pursuing a goal",
+      "sourceEntityType": "Person",
+      "targetEntityType": "Goal",
+      "cardinality": "many-to-many"
+    },
+    {
+      "name": "ADVANCES",
+      "description": "Project or task advances a goal",
+      "sourceEntityType": "Project",
+      "targetEntityType": "Goal",
+      "cardinality": "many-to-many"
+    },
+    {
+      "name": "CREATED_BY",
+      "description": "Workflow was created by a person",
+      "sourceEntityType": "Workflow",
+      "targetEntityType": "Person",
+      "cardinality": "many-to-one"
+    },
+    {
+      "name": "MONITORS",
+      "description": "Workflow monitors a project, task, or other entity \u2014 automated coverage",
+      "sourceEntityType": "Workflow",
+      "targetEntityType": "Project",
+      "cardinality": "many-to-many"
+    },
+    {
+      "name": "EXECUTION_OF",
+      "description": "An execution belongs to a workflow",
+      "sourceEntityType": "WorkflowExecution",
+      "targetEntityType": "Workflow",
+      "cardinality": "many-to-one"
+    },
+    {
+      "name": "PRODUCED",
+      "description": "A workflow execution produced a finding, artifact, or action",
+      "sourceEntityType": "WorkflowExecution",
+      "targetEntityType": "Task",
+      "cardinality": "many-to-many"
+    },
+    {
+      "name": "TRIGGERED_BY",
+      "description": "A workflow execution was triggered by a task, alert, or finding",
+      "sourceEntityType": "WorkflowExecution",
+      "targetEntityType": "Task",
+      "cardinality": "many-to-one"
+    },
+    {
+      "name": "DECIDED_BY",
+      "description": "Decision was made by a person",
+      "sourceEntityType": "Decision",
+      "targetEntityType": "Person",
+      "cardinality": "many-to-one"
+    },
+    {
+      "name": "AFFECTS",
+      "description": "Decision affects a project \u2014 changes its direction, scope, or constraints",
+      "sourceEntityType": "Decision",
+      "targetEntityType": "Project",
+      "cardinality": "many-to-many"
+    },
+    {
+      "name": "BLOCKED_BY",
+      "description": "Task or project is blocked by this blocker",
+      "sourceEntityType": "Blocker",
+      "targetEntityType": "Task",
+      "cardinality": "many-to-many"
+    },
+    {
+      "name": "REPORTED_BY",
+      "description": "Blocker or question was raised by a person",
+      "sourceEntityType": "Blocker",
+      "targetEntityType": "Person",
+      "cardinality": "many-to-one"
+    },
+    {
+      "name": "ASKED_BY",
+      "description": "Question was asked by a person",
+      "sourceEntityType": "Question",
+      "targetEntityType": "Person",
+      "cardinality": "many-to-one"
+    },
+    {
+      "name": "DIRECTED_AT",
+      "description": "Question is directed at a person (expects their answer)",
+      "sourceEntityType": "Question",
+      "targetEntityType": "Person",
+      "cardinality": "many-to-many"
+    },
+    {
+      "name": "RELATES_TO",
+      "description": "Question or blocker relates to a project or task",
+      "sourceEntityType": "Question",
+      "targetEntityType": "Project",
+      "cardinality": "many-to-many"
+    },
+    {
+      "name": "COMMITTED_BY",
+      "description": "Commitment was made by a person",
+      "sourceEntityType": "Commitment",
+      "targetEntityType": "Person",
+      "cardinality": "many-to-one"
+    },
+    {
+      "name": "COMMITS_TO",
+      "description": "Commitment is about delivering a task or project milestone",
+      "sourceEntityType": "Commitment",
+      "targetEntityType": "Task",
+      "cardinality": "many-to-many"
+    },
+    {
+      "name": "RESOLVES",
+      "description": "A decision resolves a blocker or answers a question",
+      "sourceEntityType": "Decision",
+      "targetEntityType": "Blocker",
+      "cardinality": "many-to-many"
+    }
+  ],
+  "significance": {
+    "mode": "mixed",
+    "dimensions": [
+      {
+        "name": "urgency",
+        "description": "How time-sensitive \u2014 deadline proximity, explicit urgency signals",
+        "weight": 0.25,
+        "direction": "risk",
+        "computation": {
+          "type": "custom",
+          "customFunction": "compute_urgency"
+        }
+      },
+      {
+        "name": "blockedness",
+        "description": "How blocked or blocking \u2014 things waiting on this, or things this waits on",
+        "weight": 0.25,
+        "direction": "risk",
+        "computation": {
+          "type": "count_edges",
+          "edgeType": "BLOCKS",
+          "direction": "both"
+        }
+      },
+      {
+        "name": "activity",
+        "description": "How actively discussed \u2014 recent mentions, conversation volume",
+        "weight": 0.25,
+        "direction": "opportunity",
+        "computation": {
+          "type": "custom",
+          "customFunction": "compute_activity"
+        }
+      },
+      {
+        "name": "connectedness",
+        "description": "How central in the graph \u2014 many connections means high impact",
+        "weight": 0.15,
+        "direction": "opportunity",
+        "computation": {
+          "type": "custom",
+          "customFunction": "compute_connectedness"
+        }
+      },
+      {
+        "name": "automation_coverage",
+        "description": "How well covered by automated workflows \u2014 projects/tasks with active workflows score higher, uncovered high-activity entities surface as gaps",
+        "weight": 0.1,
+        "direction": "opportunity",
+        "computation": {
+          "type": "count_edges",
+          "edgeType": "MONITORS",
+          "direction": "incoming"
+        }
+      }
+    ],
+    "synergy": {
+      "threshold": 0.5,
+      "multiplierFactor": 0.4
+    }
+  },
+  "metadata": {
+    "author": "Sola",
+    "createdAt": "2026-02-27",
+    "tags": [
+      "work",
+      "general",
+      "productivity",
+      "day-1"
+    ]
+  },
+  "constructiveOverrides": [
+    {
+      "element": "anti_pattern",
+      "elementType": "entity",
+      "pattern": "Agents Giving Up on Tool Blocks",
+      "justification": "When WebSearch is blocked by permissions, some agents immediately give up (\"I can't do this without web access\"). Others produce 3000+ word structured analyses from training knowledge. The difference is entirely in the prompt. The instruction \"IMPORTANT: If WebSearch is blocked, DO NOT GIVE UP. Produce structured extraction from training knowledge\" is the difference between a $2 wasted agent and a $2 productive agent.",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-09"
+    },
+    {
+      "element": "convention",
+      "elementType": "entity",
+      "pattern": "Compound is Phase 10, not a separate skill to remember",
+      "justification": "Knowledge extraction after coding sessions must be baked into the engineering workflow (Phase 10) rather than being a standalone skill that requires someone to remember to invoke it. Workflows that depend on memory fail; workflows that are part of the process succeed.",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-09"
+    },
+    {
+      "element": "decision",
+      "elementType": "entity",
+      "pattern": "CS Agent v2 full engineering workflow in ~3 hours",
+      "justification": "The effort estimation pattern holds again. What looks like \"weeks of architecture work\" is hours when both systems are already understood, GitNexus gives instant production alignment, and Spekit prevents wandering. V1 shippable in hour 1, elite loop made it good in the next two.",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-09"
+    },
+    {
+      "element": "decision",
+      "elementType": "entity",
+      "pattern": "Elite loop MUST include production alignment via GitNexus",
+      "justification": "The elite loop (Direction \u2192 Completeness \u2192 Creative) is incomplete without a 4th step: Production Alignment. After the 3 design runs, query the production codebase via GitNexus to find existing patterns. Classify each design decision as EXACT MATCH / SIMILAR / NO PRECEDENT / CONTRADICTS. This turns the elite loop from \"design in isolation\" to \"design that converges with the team's existing work.\"",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-09"
+    },
+    {
+      "element": "decision",
+      "elementType": "entity",
+      "pattern": "Ethical constraints as design guidance, not gatekeeping",
+      "justification": "The most powerful way to enforce ethical constraints in a platform isn't blocking \u2014 it's redirecting. Show users where to look and suggest a better measure. The system becomes a guide, not a gatekeeper. This applies to any platform with user-defined schemas. **Pattern**: Constraint systems that *suggest alternatives* get adopted. Constraint systems that only block get circumvented.",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-09"
+    },
+    {
+      "element": "decision",
+      "elementType": "entity",
+      "pattern": "Build CT Natively in Python, Not Use CQL",
+      "justification": "CQL (Conexus AI's Categorical Query Language) is the closest existing tool to what Sv2 needs \u2014 functorial data migration with a theorem prover. We downloaded the JAR, wrote a CQL schema translation, and discovered: it's a Java Swing IDE with no headless/CLI mode. The math is identical to what we need but the packaging is wrong. Decision: implement the categorical constructions directly in Python inside `src/categorical/`, native to the pipeline.",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-09"
+    },
+    {
+      "element": "decision",
+      "elementType": "entity",
+      "pattern": "PuppyGraph Schema Push via Docker Exec",
+      "justification": "PuppyGraph 0.113 doesn't expose schema upload via external REST API (all /api/* endpoints return 404 from outside the container). The working method: `docker cp schema.json sv2-puppygraph:/tmp/schema.json` then `docker exec sv2-puppygraph curl -s -X POST http://127.0.0.1:8081/schema -u puppygraph:puppygraph123 -H \"Content-Type: application/json\" -d @/tmp/schema.json`. Must use Content-Type header \u2014 defaults to form-urlencoded which PuppyGraph rejects.",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-09"
+    },
+    {
+      "element": "anti_pattern",
+      "elementType": "entity",
+      "pattern": "Frozen Planning Documents",
+      "justification": "The root PLAN file was 535 lines of December 2025 context \u2014 \"pre-vacation week,\" \"pricing launch Dec 7-9,\" 13 active projects (now 9). It described a world that no longer existed. All 6 area plans were 3+ months stale, referencing archived projects as active. The PLAN file had become a historical document pretending to be a live plan. This creates a cascading integrity failure: PLAN references areas that reference projects that don't exist, new projects have no parent, the hierarchy becomes fiction.",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-09"
+    },
+    {
+      "element": "convention",
+      "elementType": "entity",
+      "pattern": "Two Stacks Only",
+      "justification": "The work system maintains exactly two stacks: (1) Sv2 Engine at `~/Documents/my-work-system/projects/Sv2/` (ontology engine, PuppyGraph, research pipeline) and (2) Sola Production at `~/code/sola/` (production codebase, GitNexus). Bridge: `ingest_code.py` reads GitNexus \u2192 writes to PuppyGraph. All intermediate stacks (Graphiti/Neo4j, TypeDB, old PuppyGraph, book-cruncher, one-off analytics scripts) are archived or deleted. New capabilities go into Sv2, not new stacks.",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-09"
+    },
+    {
+      "element": "anti_pattern",
+      "elementType": "entity",
+      "pattern": "Agents Giving Up on Tool Blocks",
+      "justification": "When WebSearch is blocked by permissions, some agents immediately give up (\"I can't do this without web access\"). Others produce 3000+ word structured analyses from training knowledge. The difference is entirely in the prompt. The instruction \"IMPORTANT: If WebSearch is blocked, DO NOT GIVE UP. Produce structured extraction from training knowledge\" is the difference between a $2 wasted agent and a $2 productive agent.",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-09"
+    },
+    {
+      "element": "convention",
+      "elementType": "entity",
+      "pattern": "Compound is Phase 10, not a separate skill to remember",
+      "justification": "Knowledge extraction after coding sessions must be baked into the engineering workflow (Phase 10) rather than being a standalone skill that requires someone to remember to invoke it. Workflows that depend on memory fail; workflows that are part of the process succeed.",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-09"
+    },
+    {
+      "element": "decision",
+      "elementType": "entity",
+      "pattern": "CS Agent v2 full engineering workflow in ~3 hours",
+      "justification": "The effort estimation pattern holds again. What looks like \"weeks of architecture work\" is hours when both systems are already understood, GitNexus gives instant production alignment, and Spekit prevents wandering. V1 shippable in hour 1, elite loop made it good in the next two.",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-09"
+    },
+    {
+      "element": "decision",
+      "elementType": "entity",
+      "pattern": "Elite loop MUST include production alignment via GitNexus",
+      "justification": "The elite loop (Direction \u2192 Completeness \u2192 Creative) is incomplete without a 4th step: Production Alignment. After the 3 design runs, query the production codebase via GitNexus to find existing patterns. Classify each design decision as EXACT MATCH / SIMILAR / NO PRECEDENT / CONTRADICTS. This turns the elite loop from \"design in isolation\" to \"design that converges with the team's existing work.\"",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-09"
+    },
+    {
+      "element": "decision",
+      "elementType": "entity",
+      "pattern": "Ethical constraints as design guidance, not gatekeeping",
+      "justification": "The most powerful way to enforce ethical constraints in a platform isn't blocking \u2014 it's redirecting. Show users where to look and suggest a better measure. The system becomes a guide, not a gatekeeper. This applies to any platform with user-defined schemas. **Pattern**: Constraint systems that *suggest alternatives* get adopted. Constraint systems that only block get circumvented.",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-09"
+    },
+    {
+      "element": "decision",
+      "elementType": "entity",
+      "pattern": "Build CT Natively in Python, Not Use CQL",
+      "justification": "CQL (Conexus AI's Categorical Query Language) is the closest existing tool to what Sv2 needs \u2014 functorial data migration with a theorem prover. We downloaded the JAR, wrote a CQL schema translation, and discovered: it's a Java Swing IDE with no headless/CLI mode. The math is identical to what we need but the packaging is wrong. Decision: implement the categorical constructions directly in Python inside `src/categorical/`, native to the pipeline.",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-09"
+    },
+    {
+      "element": "decision",
+      "elementType": "entity",
+      "pattern": "PuppyGraph Schema Push via Docker Exec",
+      "justification": "PuppyGraph 0.113 doesn't expose schema upload via external REST API (all /api/* endpoints return 404 from outside the container). The working method: `docker cp schema.json sv2-puppygraph:/tmp/schema.json` then `docker exec sv2-puppygraph curl -s -X POST http://127.0.0.1:8081/schema -u puppygraph:puppygraph123 -H \"Content-Type: application/json\" -d @/tmp/schema.json`. Must use Content-Type header \u2014 defaults to form-urlencoded which PuppyGraph rejects.",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-09"
+    },
+    {
+      "element": "anti_pattern",
+      "elementType": "entity",
+      "pattern": "Frozen Planning Documents",
+      "justification": "The root PLAN file was 535 lines of December 2025 context \u2014 \"pre-vacation week,\" \"pricing launch Dec 7-9,\" 13 active projects (now 9). It described a world that no longer existed. All 6 area plans were 3+ months stale, referencing archived projects as active. The PLAN file had become a historical document pretending to be a live plan. This creates a cascading integrity failure: PLAN references areas that reference projects that don't exist, new projects have no parent, the hierarchy becomes fiction.",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-09"
+    },
+    {
+      "element": "convention",
+      "elementType": "entity",
+      "pattern": "Two Stacks Only",
+      "justification": "The work system maintains exactly two stacks: (1) Sv2 Engine at `~/Documents/my-work-system/projects/Sv2/` (ontology engine, PuppyGraph, research pipeline) and (2) Sola Production at `~/code/sola/` (production codebase, GitNexus). Bridge: `ingest_code.py` reads GitNexus \u2192 writes to PuppyGraph. All intermediate stacks (Graphiti/Neo4j, TypeDB, old PuppyGraph, book-cruncher, one-off analytics scripts) are archived or deleted. New capabilities go into Sv2, not new stacks.",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-09"
+    },
+    {
+      "element": "convention",
+      "elementType": "entity",
+      "pattern": "Use Jira REST API, Not MCP Atlassian",
+      "justification": "Do NOT use the mcp-atlassian Jira tools for creating issues. They have quirks \u2014 assignee lookup matched wrong person (Dor Swisa instead of Tzvika), Story Points field is required but errors are opaque, and the tool doesn't expose all fields cleanly. Use the Jira REST API directly via curl/scripts instead. We already have working patterns for this in `scripts/jira/` and the REST API gives full control over fields, assignee (by accountId), and custom fields.",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-20"
+    },
+    {
+      "element": "convention",
+      "elementType": "entity",
+      "pattern": "Source .env Before Running Sv2 Pipeline",
+      "justification": "The research pipeline requires TAVILY_API_KEY and ANTHROPIC_API_KEY. These live in `projects/Sv2/.env`. Always `set -a && source .env && set +a` before running pipeline commands. The shell environment doesn't inherit these automatically.",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-20"
+    },
+    {
+      "element": "anti_pattern",
+      "elementType": "entity",
+      "pattern": "Bypassing the System You Built",
+      "justification": "When asked to produce a market analysis of Sv2, Claude defaulted to ad-hoc web searches and manual synthesis \u2014 the exact workflow Sv2 is designed to replace. Tzvika caught it: \"are you using an ontology for this task?\" The answer was no. The system has a research pipeline that takes an ontology.json, runs multi-pass research (discovery \u2192 gap analysis \u2192 validation), produces scored entities, vision, playbook, and narrative. Instead of using it, Claude did the old way: search, copy, paste, synthesize by vibes.",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-20"
+    },
+    {
+      "element": "anti_pattern",
+      "elementType": "entity",
+      "pattern": "Agents Giving Up on Tool Blocks",
+      "justification": "When WebSearch is blocked by permissions, some agents immediately give up (\"I can't do this without web access\"). Others produce 3000+ word structured analyses from training knowledge. The difference is entirely in the prompt. The instruction \"IMPORTANT: If WebSearch is blocked, DO NOT GIVE UP. Produce structured extraction from training knowledge\" is the difference between a $2 wasted agent and a $2 productive agent.",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-20"
+    },
+    {
+      "element": "convention",
+      "elementType": "entity",
+      "pattern": "Compound is Phase 10, not a separate skill to remember",
+      "justification": "Knowledge extraction after coding sessions must be baked into the engineering workflow (Phase 10) rather than being a standalone skill that requires someone to remember to invoke it. Workflows that depend on memory fail; workflows that are part of the process succeed.",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-20"
+    },
+    {
+      "element": "decision",
+      "elementType": "entity",
+      "pattern": "CS Agent v2 full engineering workflow in ~3 hours",
+      "justification": "The effort estimation pattern holds again. What looks like \"weeks of architecture work\" is hours when both systems are already understood, GitNexus gives instant production alignment, and Spekit prevents wandering. V1 shippable in hour 1, elite loop made it good in the next two.",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-20"
+    },
+    {
+      "element": "decision",
+      "elementType": "entity",
+      "pattern": "Elite loop MUST include production alignment via GitNexus",
+      "justification": "The elite loop (Direction \u2192 Completeness \u2192 Creative) is incomplete without a 4th step: Production Alignment. After the 3 design runs, query the production codebase via GitNexus to find existing patterns. Classify each design decision as EXACT MATCH / SIMILAR / NO PRECEDENT / CONTRADICTS. This turns the elite loop from \"design in isolation\" to \"design that converges with the team's existing work.\"",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-20"
+    },
+    {
+      "element": "decision",
+      "elementType": "entity",
+      "pattern": "Ethical constraints as design guidance, not gatekeeping",
+      "justification": "The most powerful way to enforce ethical constraints in a platform isn't blocking \u2014 it's redirecting. Show users where to look and suggest a better measure. The system becomes a guide, not a gatekeeper. This applies to any platform with user-defined schemas. **Pattern**: Constraint systems that *suggest alternatives* get adopted. Constraint systems that only block get circumvented.",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-20"
+    },
+    {
+      "element": "decision",
+      "elementType": "entity",
+      "pattern": "Build CT Natively in Python, Not Use CQL",
+      "justification": "CQL (Conexus AI's Categorical Query Language) is the closest existing tool to what Sv2 needs \u2014 functorial data migration with a theorem prover. We downloaded the JAR, wrote a CQL schema translation, and discovered: it's a Java Swing IDE with no headless/CLI mode. The math is identical to what we need but the packaging is wrong. Decision: implement the categorical constructions directly in Python inside `src/categorical/`, native to the pipeline.",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-20"
+    },
+    {
+      "element": "decision",
+      "elementType": "entity",
+      "pattern": "File Supertype for CT Validation of Wildcard Morphisms",
+      "justification": "The work-system ontology has relationships like REFERENCES (any \u2192 any) and CLUSTERS_WITH (any \u2192 any). CT requires concrete source/target objects on every morphism. Two options: (1) expand wildcards to full cross-product (9\u00d79 = 81 morphisms), or (2) add a \"File\" supertype as terminal object, with IS_A morphisms from each entity type. Chose option 2 \u2014 cleaner, avoids combinatorial explosion, matches reality (every node IS a file), and lets the functor validation check that classification preserves the File \u2192 specific type mapping.",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-20"
+    },
+    {
+      "element": "decision",
+      "elementType": "entity",
+      "pattern": "PuppyGraph Schema Push via Docker Exec",
+      "justification": "PuppyGraph 0.113 doesn't expose schema upload via external REST API (all /api/* endpoints return 404 from outside the container). The working method: `docker cp schema.json sv2-puppygraph:/tmp/schema.json` then `docker exec sv2-puppygraph curl -s -X POST http://127.0.0.1:8081/schema -u puppygraph:puppygraph123 -H \"Content-Type: application/json\" -d @/tmp/schema.json`. Must use Content-Type header \u2014 defaults to form-urlencoded which PuppyGraph rejects.",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-20"
+    },
+    {
+      "element": "anti_pattern",
+      "elementType": "entity",
+      "pattern": "Frozen Planning Documents",
+      "justification": "The root PLAN file was 535 lines of December 2025 context \u2014 \"pre-vacation week,\" \"pricing launch Dec 7-9,\" 13 active projects (now 9). It described a world that no longer existed. All 6 area plans were 3+ months stale, referencing archived projects as active. The PLAN file had become a historical document pretending to be a live plan. This creates a cascading integrity failure: PLAN references areas that reference projects that don't exist, new projects have no parent, the hierarchy becomes fiction.",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-20"
+    },
+    {
+      "element": "convention",
+      "elementType": "entity",
+      "pattern": "Two Stacks Only",
+      "justification": "The work system maintains exactly two stacks: (1) Sv2 Engine at `~/Documents/my-work-system/projects/Sv2/` (ontology engine, PuppyGraph, research pipeline) and (2) Sola Production at `~/code/sola/` (production codebase, GitNexus). Bridge: `ingest_code.py` reads GitNexus \u2192 writes to PuppyGraph. All intermediate stacks (Graphiti/Neo4j, TypeDB, old PuppyGraph, book-cruncher, one-off analytics scripts) are archived or deleted. New capabilities go into Sv2, not new stacks.",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-20"
+    },
+    {
+      "element": "decision",
+      "elementType": "entity",
+      "pattern": "Graph as source of truth for task lifecycle",
+      "justification": "`next-actions.md` moved from source of truth to rendered view. Graph (`NextAction` vertices) is authoritative. Three options considered: read-only+commands, scratch zone in file, file-stays-primary. Chose read-only dashboard with `inbox.md` as capture surface and `next-actions-workspace.md` concept dropped in favor of existing inbox.md pattern.",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-20"
+    },
+    {
+      "element": "convention",
+      "elementType": "entity",
+      "pattern": "Filter noise prefixes from implicit task creation",
+      "justification": "Blocker vertices from planning file ingestion (`plan:blocker:`) and velocity analysis (`vel:blocker:slack-block-`, `vel:blocker:blocked-da-`, `vel:blocker:blocked-revr-`) are not actionable personal tasks. Added to `BLOCKER_NOISE_PREFIXES` in `implicit_tasks.py`. Real blockers must be created manually on the graph.",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-20"
+    }
+  ],
+  "composesWith": [
+    "Developer Practice",
+    "Capabilities, Agents, Workflows & Practices",
+    "R&D Management",
+    "DevOps Engineering Effectiveness",
+    "IT Operations",
+    "Cascading Plans",
+    "Personal Needs Intelligence",
+    "HR Workforce Intelligence",
+    "Sola Engineering Intelligence",
+    "Sola Organizational Intelligence"
+  ]
+}

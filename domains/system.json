@@ -1,0 +1,436 @@
+{
+  "id": "work-system-v1",
+  "name": "Work System Intelligence",
+  "version": "1.0.2",
+  "domain": "system",
+  "module_type": "core",
+  "description": "The meta-system itself as a graph \u2014 areas, projects, rules, review cadences, and system files. Enables the agent to query its own operating instructions and connect behavioral rules to the domains they govern.",
+  "purpose": "enabling",
+  "composesWith": [
+    "capabilities",
+    "work",
+    "personal",
+    "planning"
+  ],
+  "entityTypes": [
+    {
+      "name": "Area",
+      "description": "An always-alive domain of responsibility \u2014 never done, always attended.",
+      "primaryLabel": "name",
+      "identifiers": [
+        "area_id"
+      ],
+      "properties": [
+        {
+          "name": "area_id",
+          "type": "string",
+          "required": true,
+          "description": "Unique area identifier"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "Area name"
+        },
+        {
+          "name": "plan_path",
+          "type": "string",
+          "required": false,
+          "description": "Path to area plan.md"
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "required": false,
+          "description": "Current focus level: active, background, neglected"
+        }
+      ]
+    },
+    {
+      "name": "SysProject",
+      "description": "A bounded initiative with beginning and end. Lives inside an area.",
+      "primaryLabel": "name",
+      "identifiers": [
+        "project_id"
+      ],
+      "properties": [
+        {
+          "name": "project_id",
+          "type": "string",
+          "required": true,
+          "description": "Unique project identifier"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "Project name"
+        },
+        {
+          "name": "plan_path",
+          "type": "string",
+          "required": false,
+          "description": "Path to project plan.md"
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "required": false,
+          "description": "active, paused, completed, archived"
+        },
+        {
+          "name": "area",
+          "type": "string",
+          "required": false,
+          "description": "Parent area name"
+        }
+      ]
+    },
+    {
+      "name": "Rule",
+      "description": "A behavioral instruction from CLAUDE.md or patterns.md.",
+      "primaryLabel": "name",
+      "identifiers": [
+        "rule_id"
+      ],
+      "properties": [
+        {
+          "name": "rule_id",
+          "type": "string",
+          "required": true,
+          "description": "Unique rule identifier"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "Rule title"
+        },
+        {
+          "name": "source",
+          "type": "string",
+          "required": false,
+          "description": "Source file: CLAUDE.md, patterns.md, learnings.md"
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "required": false,
+          "description": "Rule category"
+        },
+        {
+          "name": "text",
+          "type": "string",
+          "required": false,
+          "description": "Full rule text"
+        }
+      ]
+    },
+    {
+      "name": "ReviewCadence",
+      "description": "A scheduled review rhythm \u2014 daily, weekly, monthly, quarterly.",
+      "primaryLabel": "name",
+      "identifiers": [
+        "cadence_id"
+      ],
+      "properties": [
+        {
+          "name": "cadence_id",
+          "type": "string",
+          "required": true,
+          "description": "Unique cadence identifier"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "Review name"
+        },
+        {
+          "name": "frequency",
+          "type": "string",
+          "required": false,
+          "description": "daily, weekly, monthly, quarterly"
+        },
+        {
+          "name": "duration_minutes",
+          "type": "number",
+          "required": false,
+          "description": "Estimated duration in minutes"
+        },
+        {
+          "name": "checklist",
+          "type": "string",
+          "required": false,
+          "description": "Key steps in this review"
+        }
+      ]
+    },
+    {
+      "name": "SystemBacklog",
+      "description": "A future capability, improvement, or idea tracked on the graph. Lightweight backlog for system evolution.",
+      "primaryLabel": "name",
+      "identifiers": [
+        "backlog_id"
+      ],
+      "properties": [
+        {
+          "name": "backlog_id",
+          "type": "string",
+          "required": true,
+          "description": "Unique backlog item identifier"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "Backlog item title"
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "What this item involves"
+        },
+        {
+          "name": "domain",
+          "type": "string",
+          "required": false,
+          "description": "Which system domain this relates to: capabilities, system, personal, etc."
+        },
+        {
+          "name": "tags",
+          "type": "string",
+          "required": false,
+          "description": "Comma-separated tags for filtering"
+        },
+        {
+          "name": "priority",
+          "type": "string",
+          "required": false,
+          "description": "high, medium, low"
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "required": false,
+          "description": "idea, planned, in_progress, done, dropped"
+        },
+        {
+          "name": "created_at",
+          "type": "string",
+          "required": false,
+          "description": "ISO date when this item was created"
+        },
+        {
+          "name": "target_date",
+          "type": "string",
+          "required": false,
+          "description": "Target date if time-bound"
+        }
+      ]
+    },
+    {
+      "name": "NextAction",
+      "description": "A concrete next action from next-actions.md — the atomic unit of getting things done. Parsed, scored, and ranked by the priority engine.",
+      "primaryLabel": "content",
+      "identifiers": ["action_id"],
+      "properties": [
+        {"name": "action_id", "type": "string", "required": true, "description": "Unique action identifier (hash of content)"},
+        {"name": "content", "type": "string", "required": true, "description": "The action text (truncated to 200 chars)"},
+        {"name": "context", "type": "string", "required": false, "description": "GTD context: @home, @calls, @computer, @anywhere, @outside"},
+        {"name": "section", "type": "string", "required": false, "description": "Section header within context (e.g., 'URGENT — This Week', 'Sv2 — REST API')"},
+        {"name": "project_tag", "type": "string", "required": false, "description": "Parenthetical project tag from the action text"},
+        {"name": "status", "type": "string", "required": true, "description": "open, done, cancelled, waiting"},
+        {"name": "has_deadline", "type": "boolean", "required": false, "description": "Whether action mentions a specific date"},
+        {"name": "deadline_text", "type": "string", "required": false, "description": "Raw deadline text if detected"},
+        {"name": "effort_estimate", "type": "string", "required": false, "description": "Effort if mentioned: quick (<15min), small (15-60min), medium (1-3h), large (3h+)"},
+        {"name": "created_at", "type": "string", "required": false, "description": "ISO date when first ingested"},
+        {"name": "last_seen_at", "type": "string", "required": false, "description": "ISO date when last seen in next-actions.md (staleness detection)"},
+        {"name": "source", "type": "string", "required": false, "description": "How this task was created: explicit | brief | compound | decision | blocker | inbox"},
+        {"name": "content_hash", "type": "string", "required": false, "description": "MD5 hash of normalized content — dedup key, prevents duplicate vertices on re-sync"},
+        {"name": "confidence", "type": "float", "required": false, "description": "0.0–1.0 certainty this is a real task (1.0=explicit, 0.7=brief, varies for compound)"},
+        {"name": "closed_at", "type": "string", "required": false, "description": "ISO date when task was completed or dropped"}
+      ]
+    },
+    {
+      "name": "SystemFile",
+      "description": "A key file in the work system that drives behavior or holds state.",
+      "primaryLabel": "name",
+      "identifiers": [
+        "file_id"
+      ],
+      "properties": [
+        {
+          "name": "file_id",
+          "type": "string",
+          "required": true,
+          "description": "Unique file identifier"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "File name"
+        },
+        {
+          "name": "path",
+          "type": "string",
+          "required": true,
+          "description": "File path relative to work system root"
+        },
+        {
+          "name": "role",
+          "type": "string",
+          "required": false,
+          "description": "instructions, state, capture, reference, plan"
+        }
+      ]
+    }
+  ],
+  "relationshipTypes": [
+    {
+      "name": "CONTAINS_PROJECT",
+      "description": "Area contains bounded projects",
+      "sourceEntityType": "Area",
+      "targetEntityType": "SysProject",
+      "cardinality": "one-to-many"
+    },
+    {
+      "name": "HAS_PLAN",
+      "description": "Project's plan file",
+      "sourceEntityType": "SysProject",
+      "targetEntityType": "SystemFile",
+      "cardinality": "one-to-one"
+    },
+    {
+      "name": "GOVERNS",
+      "description": "Rule applies to this area",
+      "sourceEntityType": "Rule",
+      "targetEntityType": "Area",
+      "cardinality": "many-to-many"
+    },
+    {
+      "name": "GOVERNS_PROJECT",
+      "description": "Rule applies to this project",
+      "sourceEntityType": "Rule",
+      "targetEntityType": "SysProject",
+      "cardinality": "many-to-many"
+    },
+    {
+      "name": "CHECKS",
+      "description": "Review cadence covers this area",
+      "sourceEntityType": "ReviewCadence",
+      "targetEntityType": "Area",
+      "cardinality": "many-to-many"
+    },
+    {
+      "name": "CHECKS_PROJECT",
+      "description": "Review cadence covers this project",
+      "sourceEntityType": "ReviewCadence",
+      "targetEntityType": "SysProject",
+      "cardinality": "many-to-many"
+    },
+    {
+      "name": "DEFINED_IN",
+      "description": "Rule is defined in this file",
+      "sourceEntityType": "Rule",
+      "targetEntityType": "SystemFile",
+      "cardinality": "many-to-one"
+    },
+    {
+      "name": "DRIVES",
+      "description": "File drives behavior in area",
+      "sourceEntityType": "SystemFile",
+      "targetEntityType": "Area",
+      "cardinality": "many-to-many"
+    },
+    {
+      "name": "ACTION_FOR",
+      "description": "NextAction belongs to a project",
+      "sourceEntityType": "NextAction",
+      "targetEntityType": "SysProject",
+      "cardinality": "many-to-one"
+    },
+    {
+      "name": "ACTION_IN_AREA",
+      "description": "NextAction relates to an area (when no specific project)",
+      "sourceEntityType": "NextAction",
+      "targetEntityType": "Area",
+      "cardinality": "many-to-one"
+    },
+    {
+      "name": "BACKLOG_FOR",
+      "description": "Backlog item targets a project or area",
+      "sourceEntityType": "SystemBacklog",
+      "targetEntityType": "SysProject",
+      "cardinality": "many-to-one"
+    },
+    {
+      "name": "ENABLES_WORKFLOW",
+      "description": "Backlog item would enable or improve a workflow",
+      "sourceEntityType": "SystemBacklog",
+      "targetEntityType": "Workflow",
+      "cardinality": "many-to-many",
+      "crossDomain": "capabilities"
+    }
+  ],
+  "significance": {
+    "mode": "mixed",
+    "dimensions": [
+      {
+        "name": "governance_reach",
+        "description": "How many areas/projects does this rule or cadence govern? Wide reach = high leverage.",
+        "weight": 0.35,
+        "direction": "opportunity",
+        "computation": {
+          "type": "count_edges",
+          "edgeTypes": [
+            "GOVERNS",
+            "CHECKS",
+            "CONTAINS_PROJECT"
+          ]
+        }
+      },
+      {
+        "name": "compliance_gap",
+        "description": "Is the review cadence being followed? Gap between expected and actual execution.",
+        "weight": 0.35,
+        "direction": "risk",
+        "computation": {
+          "type": "custom",
+          "customFunction": "compute_compliance_gap"
+        }
+      },
+      {
+        "name": "centrality",
+        "description": "How connected is this entity in the system graph?",
+        "weight": 0.3,
+        "direction": "opportunity",
+        "computation": {
+          "type": "custom",
+          "customFunction": "compute_centrality"
+        }
+      }
+    ]
+  },
+  "constructiveOverrides": [
+    {
+      "element": "decision",
+      "elementType": "entity",
+      "pattern": "Ethical constraints as design guidance, not gatekeeping",
+      "justification": "The most powerful way to enforce ethical constraints in a platform isn't blocking \u2014 it's redirecting. Show users where to look and suggest a better measure. The system becomes a guide, not a gatekeeper. This applies to any platform with user-defined schemas. **Pattern**: Constraint systems that *suggest alternatives* get adopted. Constraint systems that only block get circumvented.",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-09"
+    },
+    {
+      "element": "decision",
+      "elementType": "entity",
+      "pattern": "Ethical constraints as design guidance, not gatekeeping",
+      "justification": "The most powerful way to enforce ethical constraints in a platform isn't blocking \u2014 it's redirecting. Show users where to look and suggest a better measure. The system becomes a guide, not a gatekeeper. This applies to any platform with user-defined schemas. **Pattern**: Constraint systems that *suggest alternatives* get adopted. Constraint systems that only block get circumvented.",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-09"
+    }
+  ]
+}

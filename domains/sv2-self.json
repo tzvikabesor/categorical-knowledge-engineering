@@ -1,0 +1,397 @@
+{
+  "id": "sv2-self-intelligence-v1",
+  "name": "Sv2 Self Intelligence",
+  "version": "1.0.4",
+  "domain": "sv2-self",
+  "module_type": "core",
+  "description": "The engine maps itself. Score every capability in the Sv2 ecosystem by what it delivers TODAY \u2014 what's alive, what has leverage, what's wirable from the work system, and what's unique.",
+  "purpose": [
+    "protective",
+    "enabling"
+  ],
+  "entityTypes": [
+    {
+      "name": "Module",
+      "description": "A Python source file in src/. The atomic unit of code.",
+      "primaryLabel": "name",
+      "identifiers": [
+        "module_id"
+      ],
+      "properties": [
+        {
+          "name": "module_id",
+          "type": "string",
+          "required": true,
+          "description": "Unique identifier (stem of filename)"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "Display name"
+        },
+        {
+          "name": "path",
+          "type": "string",
+          "required": true,
+          "description": "Relative path from project root"
+        },
+        {
+          "name": "module_type",
+          "type": "string",
+          "required": true,
+          "description": "core_engine | pipeline | extractor | flow | backend | adapter | utility | model"
+        },
+        {
+          "name": "line_count",
+          "type": "number",
+          "required": false,
+          "description": "Lines of code"
+        },
+        {
+          "name": "import_count",
+          "type": "number",
+          "required": false,
+          "description": "Number of imports from other src/ modules"
+        },
+        {
+          "name": "imported_by_count",
+          "type": "number",
+          "required": false,
+          "description": "Fan-in: how many other modules import this one"
+        },
+        {
+          "name": "reachable_from_entry",
+          "type": "string",
+          "required": false,
+          "description": "yes | no \u2014 Transitively reachable from an entry point"
+        }
+      ]
+    },
+    {
+      "name": "Domain",
+      "description": "A domain ontology directory under domains/. How complete and usable is it?",
+      "primaryLabel": "name",
+      "identifiers": [
+        "domain_id"
+      ],
+      "properties": [
+        {
+          "name": "domain_id",
+          "type": "string",
+          "required": true,
+          "description": "Directory name"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "Display name"
+        },
+        {
+          "name": "has_ontology",
+          "type": "string",
+          "required": true,
+          "description": "yes | no"
+        },
+        {
+          "name": "has_extractors",
+          "type": "string",
+          "required": true,
+          "description": "yes | no"
+        },
+        {
+          "name": "has_sample_data",
+          "type": "string",
+          "required": true,
+          "description": "yes | no"
+        },
+        {
+          "name": "has_runner",
+          "type": "string",
+          "required": true,
+          "description": "yes | no"
+        },
+        {
+          "name": "csv_count",
+          "type": "number",
+          "required": false,
+          "description": "Number of data CSV files"
+        },
+        {
+          "name": "completeness",
+          "type": "string",
+          "required": false,
+          "description": "full | partial | stub"
+        }
+      ]
+    },
+    {
+      "name": "Skill",
+      "description": "A Claude Code skill that makes capabilities accessible from the work system.",
+      "primaryLabel": "name",
+      "identifiers": [
+        "skill_id"
+      ],
+      "properties": [
+        {
+          "name": "skill_id",
+          "type": "string",
+          "required": true,
+          "description": "Command name"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "Display name"
+        },
+        {
+          "name": "invocation",
+          "type": "string",
+          "required": true,
+          "description": "How to invoke: /skill-name"
+        },
+        {
+          "name": "requires_infra",
+          "type": "string",
+          "required": false,
+          "description": "none | docker | api_keys | both"
+        }
+      ]
+    },
+    {
+      "name": "Infrastructure",
+      "description": "A runtime dependency \u2014 Docker service, API key, Python venv.",
+      "primaryLabel": "name",
+      "identifiers": [
+        "infra_id"
+      ],
+      "properties": [
+        {
+          "name": "infra_id",
+          "type": "string",
+          "required": true,
+          "description": "Unique identifier"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "Display name"
+        },
+        {
+          "name": "infra_type",
+          "type": "string",
+          "required": true,
+          "description": "docker_service | api_key | python_env | database | graph_engine"
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "required": true,
+          "description": "running | configured | needs_setup | missing"
+        }
+      ]
+    },
+    {
+      "name": "Capability",
+      "description": "A user-facing thing you can DO. Derived from modules + skills + infra.",
+      "primaryLabel": "name",
+      "identifiers": [
+        "capability_id"
+      ],
+      "properties": [
+        {
+          "name": "capability_id",
+          "type": "string",
+          "required": true,
+          "description": "Unique identifier"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "What you can do"
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "required": true,
+          "description": "working | partial | spec_only | blocked"
+        }
+      ]
+    }
+  ],
+  "relationshipTypes": [
+    {
+      "name": "IMPORTS",
+      "description": "Module A imports from Module B.",
+      "sourceEntityType": "Module",
+      "targetEntityType": "Module",
+      "cardinality": "many-to-many"
+    },
+    {
+      "name": "BELONGS_TO",
+      "description": "Module is used by or specific to a domain.",
+      "sourceEntityType": "Module",
+      "targetEntityType": "Domain",
+      "cardinality": "many-to-many"
+    },
+    {
+      "name": "INVOKES",
+      "description": "Skill triggers execution of a module.",
+      "sourceEntityType": "Skill",
+      "targetEntityType": "Module",
+      "cardinality": "many-to-many"
+    },
+    {
+      "name": "OPERATES_ON",
+      "description": "Skill works with a domain.",
+      "sourceEntityType": "Skill",
+      "targetEntityType": "Domain",
+      "cardinality": "many-to-many"
+    },
+    {
+      "name": "REQUIRES",
+      "description": "Module needs this infrastructure to run.",
+      "sourceEntityType": "Module",
+      "targetEntityType": "Infrastructure",
+      "cardinality": "many-to-many"
+    },
+    {
+      "name": "ENABLES",
+      "description": "Module enables this user-facing capability.",
+      "sourceEntityType": "Module",
+      "targetEntityType": "Capability",
+      "cardinality": "many-to-many"
+    },
+    {
+      "name": "DEPENDS_ON_INFRA",
+      "description": "Domain needs this infrastructure to produce results.",
+      "sourceEntityType": "Domain",
+      "targetEntityType": "Infrastructure",
+      "cardinality": "many-to-many"
+    },
+    {
+      "name": "DELIVERS",
+      "description": "Capability produces results in this domain.",
+      "sourceEntityType": "Capability",
+      "targetEntityType": "Domain",
+      "cardinality": "many-to-many"
+    }
+  ],
+  "significance": {
+    "mode": "mixed",
+    "dimensions": [
+      {
+        "name": "leverage",
+        "description": "How many other modules/capabilities depend on this? High fan-in = high leverage.",
+        "weight": 0.3,
+        "direction": "opportunity",
+        "computation": {
+          "type": "custom",
+          "customFunction": "compute_leverage"
+        }
+      },
+      {
+        "name": "liveness",
+        "description": "Is this reachable from entry points? Dead code = 0. Directly invoked = 1.",
+        "weight": 0.25,
+        "direction": "opportunity",
+        "computation": {
+          "type": "custom",
+          "customFunction": "compute_liveness"
+        }
+      },
+      {
+        "name": "wirability",
+        "description": "Can Tzvika use this TODAY from the work system? Skill invokes it? Infra ready?",
+        "weight": 0.25,
+        "direction": "opportunity",
+        "computation": {
+          "type": "custom",
+          "customFunction": "compute_wirability"
+        }
+      },
+      {
+        "name": "uniqueness",
+        "description": "Does this serve a function no other module covers? Unique = irreplaceable.",
+        "weight": 0.2,
+        "direction": "opportunity",
+        "computation": {
+          "type": "custom",
+          "customFunction": "compute_uniqueness"
+        }
+      }
+    ]
+  },
+  "resolutionRules": {
+    "Module": {
+      "identifiers": [
+        "module_id"
+      ],
+      "matchStrategies": [
+        {
+          "type": "exact",
+          "field": "module_id"
+        }
+      ]
+    },
+    "Domain": {
+      "identifiers": [
+        "domain_id"
+      ],
+      "matchStrategies": [
+        {
+          "type": "exact",
+          "field": "domain_id"
+        }
+      ]
+    }
+  },
+  "metadata": {
+    "author": "Sv2 Self-Map \u2014 the engine's first customer is itself",
+    "createdAt": "2026-03-06",
+    "tags": [
+      "meta",
+      "self-map",
+      "code-intelligence",
+      "capabilities"
+    ]
+  },
+  "constructiveOverrides": [
+    {
+      "element": "convention",
+      "elementType": "entity",
+      "pattern": "Two Stacks Only",
+      "justification": "The work system maintains exactly two stacks: (1) Sv2 Engine at `~/Documents/my-work-system/projects/Sv2/` (ontology engine, PuppyGraph, research pipeline) and (2) Sola Production at `~/code/sola/` (production codebase, GitNexus). Bridge: `ingest_code.py` reads GitNexus \u2192 writes to PuppyGraph. All intermediate stacks (Graphiti/Neo4j, TypeDB, old PuppyGraph, book-cruncher, one-off analytics scripts) are archived or deleted. New capabilities go into Sv2, not new stacks.",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-09"
+    },
+    {
+      "element": "convention",
+      "elementType": "entity",
+      "pattern": "Two Stacks Only",
+      "justification": "The work system maintains exactly two stacks: (1) Sv2 Engine at `~/Documents/my-work-system/projects/Sv2/` (ontology engine, PuppyGraph, research pipeline) and (2) Sola Production at `~/code/sola/` (production codebase, GitNexus). Bridge: `ingest_code.py` reads GitNexus \u2192 writes to PuppyGraph. All intermediate stacks (Graphiti/Neo4j, TypeDB, old PuppyGraph, book-cruncher, one-off analytics scripts) are archived or deleted. New capabilities go into Sv2, not new stacks.",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-09"
+    },
+    {
+      "element": "decision",
+      "elementType": "entity",
+      "pattern": "Derive Flow Entity Types from Existing Capability Model",
+      "justification": "FlowDefinition already declares Capability objects with requires/produces (artifact types like \"canvas\", \"query\", \"risk\"). Instead of adding new input_entity_types/output_entity_types properties to 48 flow files, resolve existing capability terms against Cat's entity type index at startup. 'marketsegment' \u2192 'MarketSegment', 'canvas' \u2192 'Canvas' (if it exists as an entity type in any domain).",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-20"
+    },
+    {
+      "element": "convention",
+      "elementType": "entity",
+      "pattern": "Two Stacks Only",
+      "justification": "The work system maintains exactly two stacks: (1) Sv2 Engine at `~/Documents/my-work-system/projects/Sv2/` (ontology engine, PuppyGraph, research pipeline) and (2) Sola Production at `~/code/sola/` (production codebase, GitNexus). Bridge: `ingest_code.py` reads GitNexus \u2192 writes to PuppyGraph. All intermediate stacks (Graphiti/Neo4j, TypeDB, old PuppyGraph, book-cruncher, one-off analytics scripts) are archived or deleted. New capabilities go into Sv2, not new stacks.",
+      "acknowledgedBy": "learning_to_schema",
+      "acknowledgedAt": "2026-03-20"
+    }
+  ]
+}
